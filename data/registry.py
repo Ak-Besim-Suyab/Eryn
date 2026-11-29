@@ -10,6 +10,7 @@ from data.schema import (
     Role, 
     Region,
     Item,
+    Event,
     ComponentMap,
     Slot,
     Material, 
@@ -19,6 +20,7 @@ from data.schema import (
     Skill,
 )
 from data.schema.item_component import COMPONENTS, ItemComponent
+from data.schema.event_component import EVENT_COMPONENTS, EventComponent
 
 from typing import Generic, TypeVar
 
@@ -72,10 +74,9 @@ class ItemStorage(Storage[Item]):
     def _parse(self, data: dict) -> Item:
         """將原始物品資料中的 components 依 COMPONENTS 定義轉換為對應元件"""
         data = data.copy()
-        raw_components = data.pop("components", None) or {}
+        
         components = {}
-
-        for key, value in raw_components.items():
+        for key, value in data.pop("components", {}).items():
             component = COMPONENTS.get(key)
             if component is None:
                 raise ValueError(f"不支援的物品元件類型: {key}")
@@ -154,12 +155,67 @@ class RaceStorage(Storage[Race]):
     def __init__(self):
         super().__init__("data/races", Race)
 
+class EventStorage(Storage[Event]):
+    def __init__(self):
+        super().__init__("data/event", Event)
+
+    def load(self):
+        raw = file.load_dir(self._path)
+        if not raw:
+            logger.warning(f"路徑所取得的資料為空: {self._path}")
+
+        self._storage = {name: self._parse(data) for name, data in raw.items()}
+
+    def _parse(self, data: dict) -> Event:
+        """將原始事件資料中的 components 依 EVENT_COMPONENTS 定義轉換為對應元件"""
+        data = data.copy()
+        if data.get("tags") is None:
+            data.pop("tags", None)
+
+        raw_components = data.pop("components", None) or {}
+        components = {}
+
+        for key, value in raw_components.items():
+            component = EVENT_COMPONENTS.get(key)
+            if component is None:
+                raise ValueError(f"不支援的事件元件類型: {key}")
+
+            components[component] = component.component(value)
+
+        return Event(components=ComponentMap(components), **data)
+
+    def get_all(self) -> list[Event]:
+        return [deepcopy(data) for data in self._storage.values()]
+
+    def find_tags(self, *tags, match_any: bool = False) -> list[Event]:
+        tag_set = set(tags)
+        matches = []
+
+        for data in self._storage.values():
+            event_tags = data.tags
+            found = not tag_set.isdisjoint(event_tags) if match_any else tag_set.issubset(event_tags)
+            if found:
+                matches.append(deepcopy(data))
+
+        return matches
+
+    def find(self, component: EventComponent) -> list[Event]:
+        """
+        返回包含指定元件的所有事件
+        """
+        return [
+            deepcopy(data)
+            for data in self._storage.values()
+            if data.has(component)
+        ]
+
 # ----
 # 註冊資料物件, 讓其他函式庫可以直接導入使用
 # ----
 SKILLS      = SkillStorage()
 REGIONS     = RegionStorage()
 ITEMS       = ItemStorage()
+EVENTS      = EventStorage()
 SLOTS       = SlotStorage()
 MATERIALS   = MaterialStorage()
 CONTAINERS  = ContainerStorage()

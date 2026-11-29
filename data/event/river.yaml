@@ -1,0 +1,9 @@
+id: river
+text: 你發現一條水面清澈的細小溪流，可以看見魚在水裡游動。
+
+components:
+  choice:
+    - action: investigate
+      label: 調查
+    - action: fish
+      label: 釣魚

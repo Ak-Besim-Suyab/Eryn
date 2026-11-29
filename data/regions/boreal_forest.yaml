@@ -9,5 +9,9 @@ cost:
 loot_table: 
   explore: forest
   fishing: the_river
-  
+
+events:
+  - {id: river, weight: 100}
+  - {id: mound, weight: 100}
+
 role_id: 1575254793440600064

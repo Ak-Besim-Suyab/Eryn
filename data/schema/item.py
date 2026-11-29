@@ -1,14 +1,6 @@
 from dataclasses import dataclass, field
 
-class ComponentMap:
-    def __init__(self, data: dict):
-        self._data = data # {ItemComponent: values}
-
-    def get(self, type, default=None):
-        return self._data.get(type, default)
-
-    def has(self, type) -> bool:
-        return type in self._data
+from .component import ComponentMap
 
 @dataclass
 class Item:

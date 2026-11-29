@@ -8,18 +8,18 @@ import inspect
 from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
-    from data.schema.event import Event
+    from data.schema.event import ComponentEvent
 
 __all__ = ["subscribe", "publish"]
 
 class EventBus:
     def __init__(self):
-        self._listeners: dict[tuple[Event, str], list[Callable]] = {}
+        self._listeners: dict[tuple[type[ComponentEvent], str], list[Callable]] = {}
 
-    def subscribe(self, event_type: Event, event_name: str, listener: Callable):
+    def subscribe(self, event_type: type[ComponentEvent], event_name: str, listener: Callable):
         self._listeners.setdefault((event_type, event_name), []).append(listener)
 
-    async def publish(self, event: Event, event_name: str = ""):
+    async def publish(self, event: ComponentEvent, event_name: str = ""):
         for listener in self._listeners.get((type(event), event_name), []):
             if inspect.iscoroutinefunction(listener):
                 await listener(event)

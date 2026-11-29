@@ -10,6 +10,7 @@ from .media_gallery import *
 # data schema of game 
 from .skill import *
 from .region import *
+from .component import ComponentMap
 from .item import *
 from .item_component import (
     Food,
@@ -22,6 +23,18 @@ from .item_component import (
     LOOT,
     EQUIPMENT,
     AFFIX,
+)
+from .event import (
+    ComponentEvent,
+    ButtonEvent,
+    SelectEvent,
+    Event,
+)
+from .event_component import (
+    Choice,
+    EventComponent,
+    EVENT_COMPONENTS,
+    CHOICE,
 )
 from .slot import *
 from .role import *
@@ -45,10 +58,14 @@ __all__ = [
     'Equipment',
     'Loot',
     'ItemComponent',
+    'EventComponent',
+    'Choice',
     'ComponentMap',
     'Skill',
     'Region',
+    'RegionEvent',
     'Item',
+    'Event',
     'Slot',
     'Role',
     'Material',
