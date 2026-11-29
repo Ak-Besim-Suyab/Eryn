@@ -8,7 +8,7 @@ from discord.ext import commands
 from data import ITEMS
 from lib.inventory import get_page
 from lib.item import summary_line
-from models import Inventory, ItemInstance
+from models import ItemStack
 from ui.view import Page
 from ui.view.item import ItemView
 
@@ -61,8 +61,7 @@ class InventoryView(Page):
             container.add_item(ui.TextDisplay(content="> *沒有任何可以顯示的物品。*"))
         else:
             for row in rows:
-                quantity = row.quantity if isinstance(row, Inventory) else 1
-                line = summary_line(row.item_id, quantity)
+                line = summary_line(row.item_id, row.quantity)
                 container.add_item(ui.Section(line, accessory=ItemButton(row)))
 
         container.add_item(self.category_action())
@@ -109,7 +108,7 @@ class InventoryView(Page):
 
 
 class ItemButton(ui.Button):
-    def __init__(self, record: Inventory | ItemInstance):
+    def __init__(self, record: ItemStack):
         self.record = record
 
         super().__init__(

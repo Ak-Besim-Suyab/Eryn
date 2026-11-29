@@ -8,14 +8,16 @@ from discord.ext import commands
 from data import REGIONS
 from data.schema import Choice, Event
 from data.schema.event_component import CHOICE
-from lib import player, region
+from lib import player, region, action
 
 
 def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
     """建立僅包含文字提示的容器視圖"""
     container = ui.Container()
+
     if title:
         container.add_item(ui.TextDisplay(content=f"## {title}"))
+        
     container.add_item(ui.TextDisplay(content=message))
 
     view = ui.LayoutView()
@@ -100,8 +102,10 @@ class ChoiceButton(ui.Button):
             return
 
         # TODO: 依 self.choice.action 分派對應的事件處理邏輯
+        ctx = action.ActionContext(player_id=self.owner_id, choice=self.choice)
+        result = action.resolve(ctx)
         await interaction.response.send_message(
-            view=_build_notice_view(f"你選擇了「{self.choice.label}」。"),
+            view=_build_notice_view(result.text),
             ephemeral=True,
         )
 

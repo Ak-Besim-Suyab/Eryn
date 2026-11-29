@@ -2,13 +2,12 @@ import math
 from data import ITEMS, RACES
 
 from models import Player
-from models import Inventory
-from models import ItemInstance
+from models import ItemStack
 
 from lib import player
 from lib import item
 
-def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[list[Inventory | ItemInstance], int, int]:
+def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[list[ItemStack], int, int]:
     """ *
     返回經過`item_ids`篩選的玩家物品列表`rows(list)`, 當前頁數`page(int)`與總頁數`total_pages(int)`
 
@@ -23,25 +22,18 @@ def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[lis
 
     Player.get_or_create(id = player_id)
 
-    # 取得可堆疊物品
-    rows_stackable = (Inventory
-                      .select()
-                      .where(Inventory.player == player_id)
-                      .where(Inventory.quantity > 0))
-
-    # 取得裝備 (未穿戴, 已穿戴則顯示在裝備欄)
-    rows_instance = (ItemInstance
-                     .select()
-                     .where(ItemInstance.player == player_id)
-                     .where(ItemInstance.slot.is_null(True)))
+    # 取得所有未穿戴且數量大於 0 的物品（已穿戴裝備顯示在裝備欄）
+    query = (ItemStack
+             .select()
+             .where(ItemStack.player == player_id)
+             .where(ItemStack.quantity > 0)
+             .where(ItemStack.slot.is_null(True)))
 
     # 如果有傳入分類, 則將查詢縮限到分類以內
     if item_ids is not None:
-        rows_stackable = rows_stackable.where(Inventory.item_id.in_(item_ids)).order_by(Inventory.item_id)
-        rows_instance  = rows_instance.where(ItemInstance.item_id.in_(item_ids)).order_by(ItemInstance.item_id)
+        query = query.where(ItemStack.item_id.in_(item_ids)).order_by(ItemStack.item_id)
 
-    # 合併
-    rows = list(rows_stackable) + list(rows_instance)
+    rows = list(query)
     rows.sort(key=item.sort_key)
 
     return _page_caculated(rows, page, MAX_ITEM_ROW)

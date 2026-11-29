@@ -1,7 +1,7 @@
 from cores import logger
 from cores import database
 
-from models import Player, ItemInstance, Statistic, Material, Currency
+from models import Player, ItemStack, Statistic, Material, Currency
 
 from lib import item as itemlib
 from lib import material
@@ -124,7 +124,11 @@ def equip(player_id: int, item_id: str, slot: str) -> tuple[bool, str]:
     裝備物品到指定欄位, 返回是否成功更改紀錄與對應輸出訊息
     """
     #NOTE: 這裡有個問題, 是否會搜尋到名稱相同的裝備? 需要處理
-    instance = ItemInstance.get_or_none(ItemInstance.player == player_id, ItemInstance.item_id == item_id)
+    instance = ItemStack.get_or_none(
+        ItemStack.player == player_id,
+        ItemStack.item_id == item_id,
+        ItemStack.quantity > 0,
+    )
 
     # 沒有任何裝備存在
     if instance is None:
@@ -148,26 +152,27 @@ def equip(player_id: int, item_id: str, slot: str) -> tuple[bool, str]:
 
     with database.atomic():
         # 尋找可裝備的物品
-        instance = (ItemInstance
+        instance = (ItemStack
                     .select()
-                    .where(ItemInstance.player == player_id,
-                           ItemInstance.item_id == item_id,
-                           ItemInstance.slot.is_null(True))
-                    .order_by(ItemInstance.id)
+                    .where(ItemStack.player == player_id,
+                           ItemStack.item_id == item_id,
+                           ItemStack.quantity > 0,
+                           ItemStack.slot.is_null(True))
+                    .order_by(ItemStack.id)
                     .first())
         if instance is None:
             return False, "找不到可裝備的物品"
         
         # 卸下舊裝備
-        (ItemInstance
+        (ItemStack
         .update(slot=None)
-        .where(ItemInstance.player == player_id, ItemInstance.slot == slot)
+        .where(ItemStack.player == player_id, ItemStack.slot == slot)
         .execute())
 
         # 穿上裝備
-        (ItemInstance
+        (ItemStack
         .update(slot=slot)
-        .where(ItemInstance.id == instance.id)
+        .where(ItemStack.id == instance.id)
         .execute())
 
     return True, "成功裝備"
@@ -176,35 +181,39 @@ def unequip(player_id: int, slot: str) -> bool:
     """ 移除指定欄位的物品，返回是否成功移除該筆紀錄
     """
     with database.atomic():
-        deleted = (ItemInstance
+        deleted = (ItemStack
                    .update(slot=None)
                    .where(
-                       ItemInstance.player == player_id, 
-                       ItemInstance.slot == slot, 
-                       ItemInstance.slot.is_null(False))
+                       ItemStack.player == player_id, 
+                       ItemStack.slot == slot, 
+                       ItemStack.slot.is_null(False))
                     .execute())
 
     return deleted > 0
 
-def get_equipped(player_id: int, slot: str) -> ItemInstance | None:
+def get_equipped(player_id: int, slot: str) -> ItemStack | None:
     """
     返回指定裝備欄位的物品
     """
-    return (ItemInstance
+    return (ItemStack
             .select()
-            .where(ItemInstance.player == player_id, 
-                   ItemInstance.slot == slot)
+            .where(ItemStack.player == player_id, 
+                   ItemStack.slot == slot)
             .first())
 
-def get_equipments(player_id: int, unequipped: bool = True) -> list[ItemInstance] | None:
+def get_equipments(player_id: int, unequipped: bool = True) -> list[ItemStack]:
     """
-    返回裝備欄, `equipped` 為 `True` 代表已裝備, `False` 代表未裝備
+    返回裝備欄, `unequipped` 為 `True` 代表未裝備, `False` 代表已裝備
     """
-    rows = (ItemInstance
-            .select()
-            .where(ItemInstance.player == player_id)
-            .where(ItemInstance.slot.is_null(unequipped)))
-    return list(rows)
+    query = (ItemStack
+             .select()
+             .where(ItemStack.player == player_id)
+             .where(ItemStack.quantity > 0)
+             .where(ItemStack.slot.is_null(unequipped)))
+    if unequipped:
+        equip_ids = [i.id for i in ITEMS.find(EQUIPMENT)]
+        query = query.where(ItemStack.item_id.in_(equip_ids))
+    return list(query)
 
 def is_equipped(player_id: int, slot: str) -> bool:
     return get_equipped(player_id, slot) is not None

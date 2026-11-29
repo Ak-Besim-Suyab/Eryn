@@ -5,8 +5,7 @@ from cores.logger import logger
 from cores.database import database
 
 from models.player import Player
-from models.inventory import Inventory
-from models.item_instance import ItemInstance
+from models.item_stack import ItemStack
 
 def is_valid(item_id: str, amount: int) -> bool:
     """ 
@@ -40,18 +39,23 @@ def give(player_id: int, item_id: str, amount: int = 1) -> bool:
 
     if item.has(EQUIPMENT):
         with database.atomic():
-            instance = ItemInstance.create(player=player_id, item_id=item_id)
+            instance = ItemStack.create(player=player_id, item_id=item_id, quantity=1)
 
             #NOTE: 這裡未來可能需要實作將獲得物品時得到的隨機詞綴存入 ItemAffix 資料表
 
         return instance
 
     with database.atomic():
-        entry, _ = Inventory.get_or_create(player=player_id, item_id=item_id, defaults={"quantity": 0})
+        entry, _ = ItemStack.get_or_create(
+            player=player_id,
+            item_id=item_id,
+            slot=None,
+            defaults={"quantity": 0},
+        )
         
-        (Inventory
-            .update(quantity = Inventory.quantity + amount)
-            .where(Inventory.id == entry.id)
+        (ItemStack
+            .update(quantity = ItemStack.quantity + amount)
+            .where(ItemStack.id == entry.id)
             .execute())
     
     logger.debug(f"成功給予 {player_id} {amount} {item_id} (item)")
@@ -65,7 +69,11 @@ def remove(player_id: int, item_id: str, amount: int = 1) -> tuple[bool, int]:
         return
     
     with database.atomic():
-        entry = Inventory.get_or_none(Inventory.player == player_id, Inventory.item_id == item_id)
+        entry = ItemStack.get_or_none(
+            ItemStack.player == player_id,
+            ItemStack.item_id == item_id,
+            ItemStack.slot.is_null(True),
+        )
 
         if entry is None or entry.quantity < amount:
             return False, entry.quantity if entry else 0
@@ -74,14 +82,14 @@ def remove(player_id: int, item_id: str, amount: int = 1) -> tuple[bool, int]:
             entry.delete_instance()
             return True, 0
 
-        (Inventory
-            .update(quantity=Inventory.quantity - amount)
-            .where(Inventory.id == entry.id)
+        (ItemStack
+            .update(quantity=ItemStack.quantity - amount)
+            .where(ItemStack.id == entry.id)
             .execute())
 
         logger.debug(f"成功移除 {player_id} {amount} {item_id} (item)")
         
-        return True, Inventory.get_by_id(entry.id).quantity
+        return True, ItemStack.get_by_id(entry.id).quantity
 
 def fmtstr_short(item_id: str, quantity: int):
     item = ITEMS.get(item_id)
@@ -111,11 +119,11 @@ def summary_line(item_id: str, quantity: int) -> str:
     
     return "\n".join(lines)
 
-def sort_key(row: Inventory | ItemInstance) -> tuple[float, str]:
+def sort_key(row: ItemStack) -> tuple[float, str]:
     item = ITEMS.get(row.item_id)
     return (item.serial if item else 9999, row.item_id)
 
-def equip_sort_key(row: ItemInstance) -> tuple[int, str]:
+def equip_sort_key(row: ItemStack) -> tuple[int, str]:
     """
     這個函式用於返回物品可裝備欄位的序列號碼, 用於裝備欄位排序
     """

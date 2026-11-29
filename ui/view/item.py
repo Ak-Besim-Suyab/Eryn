@@ -7,38 +7,24 @@ from data import ITEMS
 from data.schema import Item
 from data.schema.item_component import EQUIPMENT, FOOD, LOOT
 
-from models import Inventory, ItemInstance
+from models import ItemStack
 
 class ItemView(ui.LayoutView):
-    def __init__(self, user: discord.abc.User, row: Inventory | ItemInstance):
+    def __init__(self, user: discord.abc.User, row: ItemStack):
         super().__init__(timeout = None)
         self.user = user
         self.row = row
         self.render()
 
     def render(self):
-        # 重新獲取物品 (裝備或背包, 可擴充分類)
+        # 重新獲取物品
         item = ITEMS.get(self.row.item_id)
-        if item.has(EQUIPMENT):
-            row = ItemInstance.get_or_none(
-                ItemInstance.player == self.user.id,
-                ItemInstance.id == self.row.id,
-                ItemInstance.item_id == self.row.item_id)
-
-            if row is None:
-                quantity = 0
-            else:
-                quantity = 1
-        else:
-            row = Inventory.get_or_none(
-                Inventory.player == self.user.id,
-                Inventory.id == self.row.id,
-                Inventory.item_id == self.row.item_id)
-
-            if row is None:
-                quantity = 0
-            else:
-                quantity = row.quantity
+        row = ItemStack.get_or_none(
+            ItemStack.player == self.user.id,
+            ItemStack.id == self.row.id,
+            ItemStack.item_id == self.row.item_id,
+        )
+        quantity = row.quantity if row else 0
 
         # 建構容器
         container = ui.Container()

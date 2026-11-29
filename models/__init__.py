@@ -6,8 +6,7 @@ from cores.database import database
 
 from .player import Player, Attribute
 from .skill import *
-from .inventory import *
-from .item_instance import *
+from .item_stack import *
 from .item_affix import *
 from .material import *
 from .currency import *
@@ -25,8 +24,7 @@ def init_databases():
                 Skill,
                 Currency,
                 Material, 
-                Inventory,
-                ItemInstance,
+                ItemStack,
                 ItemAffix,
                 Building,
                 Contribution,

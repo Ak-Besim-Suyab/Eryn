@@ -4,7 +4,6 @@ from discord import ui
 from data import SLOTS, ITEMS
 
 from lib import inventory, item, player
-from models import Inventory
 
 from ui.view import Page
 
@@ -99,10 +98,7 @@ class EquipmentChooseView(ui.LayoutView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
         for row in rows:
-            if isinstance(row, Inventory):
-                line = item.summary_line(row.item_id, row.quantity)
-            else:
-                line = item.summary_line(row.item_id, 1)
+            line = item.summary_line(row.item_id, row.quantity)
 
             container.add_item(
                 ui.Section(line, accessory=QuickEquipButton(self.user, row.item_id, self.slot))

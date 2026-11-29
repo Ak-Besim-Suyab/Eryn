@@ -7,17 +7,17 @@ from data import ITEMS
 from data.schema import Affix
 from data.schema.item_component import EQUIPMENT
 
-from models import ItemInstance
+from models import ItemStack
 
 def _collect(player_id: int) -> list[Affix]:
     """
     返回指定玩家身上所有已穿戴裝備固有與額外取得的`Affix`屬性物件列表
     """
     # 查詢所有已穿戴裝備
-    equipped = (ItemInstance
+    equipped = (ItemStack
                 .select()
-                .where(ItemInstance.player == player_id, 
-                       ItemInstance.slot.is_null(False))) 
+                .where(ItemStack.player == player_id, 
+                       ItemStack.slot.is_null(False))) 
 
     # 擷取所有裝備屬性
     collections = []
