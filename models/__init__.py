@@ -1,7 +1,3 @@
-from data.schema.button import *
-from data.schema.select import *
-
-# -----------------------------------------------------------
 from cores.database import database
 
 from .player import Player, Attribute
