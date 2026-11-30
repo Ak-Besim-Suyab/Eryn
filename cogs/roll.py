@@ -11,7 +11,7 @@ from data.enums import AttributeName
 from data.schema import Choice, Event, Region
 from data.schema.event import CHOICE
 from lib import action
-from lib.util import dice
+from lib.util import dice, RollResult
 
 
 def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
@@ -43,7 +43,7 @@ class RollCog(commands.Cog):
 
         # 根據結果決定地區池
         if roll.is_success():
-            pools = ["town"]
+            pools = ["boreal_forest", "town"]
         else:
             pools = ["void"]
 
@@ -70,14 +70,15 @@ class RollCog(commands.Cog):
             )
             return
 
-        await interaction.response.send_message(view=RollEventView(interaction, region, event))
+        await interaction.response.send_message(view=RollEventView(interaction, roll, region, event))
 
 
 class RollEventView(ui.LayoutView):
-    def __init__(self, interaction: discord.Interaction, region: Region, event: Event):
+    def __init__(self, interaction: discord.Interaction, roll: RollResult, region: Region, event: Event):
         super().__init__(timeout=None)
 
         self.interaction = interaction
+        self.roll        = roll
         self.region      = region
         self.event       = event
 
@@ -90,7 +91,6 @@ class RollEventView(ui.LayoutView):
             container.add_item(ui.MediaGallery().add_item(media=self.event.image))
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
-        container.add_item(ui.TextDisplay(content=f"## {self.region.name}"))
         container.add_item(ui.TextDisplay(content=self.event.text))
 
         choices = self.event.get(CHOICE) or ()
@@ -100,7 +100,7 @@ class RollEventView(ui.LayoutView):
                 container.add_item(
                     ui.Section(
                         self.get_choice_content(choice),
-                        accessory=ChoiceButton(self.interaction.user.id, self.event.id, choice),
+                        accessory=ChoiceButton(self.interaction.user.id, self.region, self.event.id, choice),
                     )
                 )
 
@@ -123,10 +123,11 @@ class RollEventView(ui.LayoutView):
 
 
 class ChoiceButton(ui.Button):
-    def __init__(self, owner_id: int, event_id: str, choice: Choice):
+    def __init__(self, owner_id: int, region: Region, event_id: str, choice: Choice):
         self.owner_id = owner_id
+        self.region   = region
         self.event_id = event_id
-        self.choice = choice
+        self.choice   = choice
 
         super().__init__(label="選擇", style=discord.ButtonStyle.secondary)
 
@@ -138,9 +139,10 @@ class ChoiceButton(ui.Button):
             )
             return
 
-        ctx = action.ActionContext(player_id=self.owner_id, choice=self.choice)
+        ctx = action.ActionContext(interaction=interaction, choice=self.choice, region=self.region)
         result = action.resolve(ctx)
-        await interaction.response.send_message(view=_build_notice_view(result.text))
+        view = result.view or _build_notice_view(result.text)
+        await interaction.response.send_message(view=view)
 
 
 async def setup(bot: commands.Bot):
