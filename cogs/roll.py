@@ -12,6 +12,7 @@ from data.schema import Choice, Event, Region
 from data.schema.event import CHOICE
 from lib import action
 from lib.util import dice, RollResult
+from ui.button import RollResultButton
 
 
 def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
@@ -35,7 +36,7 @@ class RollCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    @app_commands.command(name="擲骰子", description="投擲骰子，這是一切的開始")
+    @app_commands.command(name="擲骰", description="投擲骰子並開始冒險")
     async def roll(self, interaction: discord.Interaction):
 
         # 擲骰子
@@ -43,7 +44,7 @@ class RollCog(commands.Cog):
 
         # 根據結果決定地區池
         if roll.is_success():
-            pools = ["boreal_forest", "town"]
+            pools = ["boreal_forest"]
         else:
             pools = ["void"]
 
@@ -89,9 +90,11 @@ class RollEventView(ui.LayoutView):
 
         if self.event.image:
             container.add_item(ui.MediaGallery().add_item(media=self.event.image))
-            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+            # container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
-        container.add_item(ui.TextDisplay(content=self.event.text))
+        container.add_item(ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
+        container.add_item(ui.Section(self.event.text, accessory=RollResultButton(self.roll)))
+        container.add_item(ui.TextDisplay(content=f"**要做什麼？**"))
 
         choices = self.event.get(CHOICE) or ()
         if choices:

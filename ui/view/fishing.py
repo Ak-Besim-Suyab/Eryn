@@ -4,7 +4,7 @@ from data.enums import Outcome
 from lib import item, player, region
 from lib.system import reward
 from lib.util import dice
-from ui.button import INVENTORY_BUTTON
+from ui.button import INVENTORY_BUTTON, RollResultButton
 
 fishing_messages = {
     Outcome.CRITICAL_SUCCESS : "釣到了很多魚！",
@@ -36,17 +36,11 @@ class FishingResultView(discord.ui.LayoutView):
     def render(self):
         container = discord.ui.Container()
 
-        accessory = discord.ui.Button(
-            label=str(self.result.total),
-            style=discord.ButtonStyle.secondary,
-            emoji="🎲",
-        )
-
-        container.add_item(discord.ui.TextDisplay(content=f"**{self.interaction.user.display_name}**"))
+        container.add_item(discord.ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
         container.add_item(
             discord.ui.Section(
                 f"你嘗試釣魚... 經過一段時間後，{fishing_messages[self.result.outcome]}",
-                accessory=accessory,
+                accessory=RollResultButton(self.result),
             )
         )
 
@@ -64,10 +58,6 @@ class FishingResultView(discord.ui.LayoutView):
                 INVENTORY_BUTTON,
             )
         )
-
-    def dice_info(self):
-        # NOTE: 顯示擲骰的詳細資訊，但暫時不考慮實作
-        pass
 
 
 class FishingButton(discord.ui.Button):

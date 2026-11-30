@@ -1,7 +1,12 @@
 id: river
-text: 你發現一條水面清澈的細小溪流，可以看見魚在水裡游動。
+text: 清澈的細小溪流出現在你的面前，可以清晰看見有魚正在水裡游動。
+image: https://cdn.discordapp.com/attachments/1491046495812718672/1576691359497191575/forest.jpg
 
 components:
   choice:
     - action: fish
       label: 釣魚
+    - action: drink
+      label: 喝水
+    - action: leave
+      label: 離開
