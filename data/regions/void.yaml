@@ -4,5 +4,3 @@ description: 這裡什麼都沒有。
 
 events:
   - {id: nothing, weight: 100}
-  - {id: town, weight: 50}
-  - {id: forest, weight: 50}

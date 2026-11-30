@@ -29,5 +29,16 @@ class RoleSelect(discord.ui.Select):
             await interaction.followup.send("❌ 此功能僅限在伺服器中使用！", ephemeral=True)
             return
 
-        message = await role.switch(interaction.user, int(self.values[0]))
+        raw_value = self.values[0]
+        if raw_value.isdigit():
+            role_id = int(raw_value)
+        else:
+            # 相容頻道中尚未重發的舊版持久化面板（選項 value 為 display_name）
+            matched = ROLES.find(display_name=raw_value)
+            if not matched:
+                await interaction.followup.send("❌ 發生錯誤，找不到身分組資料！", ephemeral=True)
+                return
+            role_id = matched[0].id
+
+        message = await role.switch(interaction.user, role_id)
         await interaction.followup.send(message, ephemeral=True)

@@ -56,9 +56,10 @@ async def switch(member: discord.Member, target: int) -> str:
     切換互斥身分組，移除成員身上相同分類的其他身分組，並套用目標身分組，完成後返回結果字串。
     """
     # 取得身分組資料
-    role = ROLES.find(id=target)[0]
-    if role is None:
+    roles = ROLES.find(id=target)
+    if not roles:
         return "❌ 發生錯誤，找不到身分組資料！"
+    role = roles[0]
 
     # 取得身分組物件
     selected_role = member.guild.get_role(role.id)

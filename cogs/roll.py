@@ -1,14 +1,17 @@
 import random
 
+from dataclasses import dataclass
+
 import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from data import ITEMS, REGIONS
+from data import EVENTS, ITEMS, REGIONS
 from data.enums import AttributeName
 from data.schema import Choice, Event, Region
 from data.schema.event import CHOICE
-from lib import action, region
+from lib import action
+from lib.util import dice
 
 
 def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
@@ -24,6 +27,9 @@ def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
     view.add_item(container)
     return view
 
+@dataclass
+class Session:
+    pass
 
 class RollCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
@@ -31,34 +37,50 @@ class RollCog(commands.Cog):
 
     @app_commands.command(name="擲骰子", description="投擲骰子，這是一切的開始")
     async def roll(self, interaction: discord.Interaction):
-        
-        reg_ids = ["forest", "mine"]
 
-        reg = REGIONS.get(random.choice(reg_ids))
+        # 擲骰子
+        roll = dice.roll(20, 5)
 
-        if reg is None:
+        # 根據結果決定地區池
+        if roll.is_success():
+            pools = ["town"]
+        else:
+            pools = ["void"]
+
+        region = REGIONS.get(random.choice(pools))
+
+        # 檢查地區是否存在
+        if region is None:
             raise ValueError("找不到地區資料")
 
-        event = region.roll_event(reg.id)
+        # 從事件池中隨機選擇一個事件
+        event = None
+        if region.events:
+            weights = [entry.weight for entry in region.events]
+            chosen = random.choices(region.events, weights=weights, k=1)[0]
+            event = EVENTS.get(chosen.id)
+        
         if event is None:
             await interaction.response.send_message(
                 view=_build_notice_view(
                     "你在附近四處探索了一番，但暫時沒有發現特別的事件。",
-                    title=reg.name,
+                    title=region.name,
                 ),
                 ephemeral=True,
             )
             return
 
-        await interaction.response.send_message(view=RollEventView(interaction, reg, event))
+        await interaction.response.send_message(view=RollEventView(interaction, region, event))
 
 
 class RollEventView(ui.LayoutView):
-    def __init__(self, interaction: discord.Interaction, reg: Region, event: Event):
+    def __init__(self, interaction: discord.Interaction, region: Region, event: Event):
         super().__init__(timeout=None)
+
         self.interaction = interaction
-        self.region      = reg
+        self.region      = region
         self.event       = event
+
         self.render()
 
     def render(self):

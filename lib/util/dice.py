@@ -19,7 +19,7 @@ class RollResult:
         return self.roll + self.modifier
 
     def is_success(self) -> bool:
-        """是否成功"""
+        """返回該次擲骰結果是否為成功以上"""
         return self.outcome in (Outcome.SUCCESS, Outcome.CRITICAL_SUCCESS)
 
 def parse(content: str) -> tuple[int, int] | None:

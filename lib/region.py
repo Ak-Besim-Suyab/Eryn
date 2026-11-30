@@ -1,7 +1,5 @@
-import random
-
-from data import REGIONS, LINES, LOOT_TABLES, EVENTS
-from data.schema import Event, LootTable
+from data import REGIONS, LINES, LOOT_TABLES
+from data.schema import LootTable
 
 from models import Player
 
@@ -22,18 +20,6 @@ def get_loot_table(region_id: str, skill: str) -> LootTable | None:
         return None
 
     return LOOT_TABLES.get(table_name)
-
-def roll_event(region_id: str) -> Event | None:
-    """
-    依據地區設定的事件權重隨機抽取一個事件，若該地區沒有可觸發的事件則返回 None
-    """
-    reg = REGIONS.get(region_id)
-    if not reg or not reg.events:
-        return None
-
-    weights = [entry.weight for entry in reg.events]
-    chosen = random.choices(reg.events, weights=weights, k=1)[0]
-    return EVENTS.get(chosen.id)
 
 def move(player_id: int, region: str) -> tuple[bool, str]:
     # 取得玩家

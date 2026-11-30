@@ -64,7 +64,7 @@ class Event:
     """
     id: str
     text: str  = ""
-    image: str = ""
+    image: str | None = None
     title: str = ""
 
     tags: list[str]          = field(default_factory=list)
