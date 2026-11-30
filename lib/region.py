@@ -14,9 +14,9 @@ def get_loot_table(region_id: str, skill: str) -> LootTable | None:
     依據地區與技能名稱取得對應的戰利品表
     """
     reg = REGIONS.get(region_id)
-    if not reg:
+    if not reg or not reg.loot_table:
         return None
-
+    
     table_name = reg.loot_table.get(skill)
     if not table_name:
         return None

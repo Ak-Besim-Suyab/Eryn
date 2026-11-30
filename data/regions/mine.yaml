@@ -9,5 +9,6 @@ cost:
 loot_table: 
   explore: mine
   fishing: the_river
-  
-role_id: 1575254807940177930
+
+events:
+  - {id: mound, weight: 100}

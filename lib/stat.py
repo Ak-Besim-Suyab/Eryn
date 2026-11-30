@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from data import ITEMS
 from data.schema import Affix
-from data.schema.item_component import EQUIPMENT
+from data.schema.item import EQUIPMENT
 
 from models import ItemStack
 

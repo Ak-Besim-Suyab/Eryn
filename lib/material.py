@@ -4,15 +4,14 @@ from cores import logger
 from models import Player
 from models import Material
 
-from data import MATERIALS
-from data.enums import MaterialName
+from data.enums import Material as MaterialEnum
 
 def get(player_id: int, material: str) -> int:
 
     Player.get_or_create(id = player_id)
     Material.get_or_create(player = player_id)
 
-    if material not in MaterialName:
+    if material not in MaterialEnum:
         raise ValueError(f"unknown material name: {material}")
 
     return (Material
@@ -71,7 +70,7 @@ def is_valid(material_id: str, quantity: int = 0) -> bool:
     """
     驗證材料參數是否合法
     """
-    if material_id not in MATERIALS:
+    if material_id not in MaterialEnum:
         logger.warning(f"出現未定義的材料: {material_id}")
         return False
 

@@ -6,9 +6,10 @@ from models import Player, ItemStack, Statistic, Material, Currency
 from lib import item as itemlib
 from lib import material
 
-from data import MATERIALS, LOOT_TABLES, ITEMS
+from data import LOOT_TABLES, ITEMS
+from data.enums import Material as MaterialEnum
 from data.schema import Item
-from data.schema.item_component import EQUIPMENT, LOOT
+from data.schema.item import EQUIPMENT, LOOT
 
 def get(player_id: int) -> Player:
     """ 
@@ -236,10 +237,13 @@ def open_item(player_id: int, item: Item, times: int = 1) -> tuple[bool, dict]:
     for (loot_type, loot_id), quantity in looted.items():
         match loot_type:
             case "material" | "resource":
-                mat = MATERIALS.get(loot_id)
+                if loot_id not in MaterialEnum:
+                    logger.warning(f"未知的材料類型: {loot_id}")
+                    continue
+                mat = MaterialEnum(loot_id)
                 material.give(player_id, loot_id, quantity)
                 # NOTE: 這裡之後改成 description.append(material.get_line(item_id, quantity))
-                item_lines.append(f"- {mat.icon}{mat.name} {quantity}")
+                item_lines.append(f"- {mat.icon}{mat.label} {quantity}")
             case _:
                 pass
 

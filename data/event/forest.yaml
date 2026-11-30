@@ -1,0 +1,11 @@
+id: forest
+text: 森林出現在你的面前！
+image: https://cdn.discordapp.com/attachments/1491046495812718672/1576691359497191575/forest.jpg
+
+components:
+  choice:
+    - action: collect
+      label: 收集
+      description: 地上散落著樹枝與莓果，可以收集起來。
+    - action: leave
+      label: 離開

@@ -4,7 +4,7 @@
 from lib import player
 from models import Player
 from data import ITEMS
-from data.schema.item_component import EQUIPMENT
+from data.schema.item import EQUIPMENT
 
 # 取得裝備
 _item = ITEMS.get("rough_fishing_rod")

@@ -2,8 +2,8 @@ import discord
 from discord.ext import commands
 from discord import ui
 
-from data import MATERIALS, LINES
-from data.enums import BuildingName, MaterialName
+from data import LINES
+from data.enums import BuildingName, Material
 
 from ui.button import BUILDING_GUIDE_BUTTON, RESOURCE_BUTTON
 from lib import building
@@ -75,24 +75,19 @@ class SanctuaryView(discord.ui.LayoutView):
     def status(self) -> discord.ui.TextDisplay:
 
         # 該建築不支援的材料
-        EXCLUDED_MATERIALS = ["iron"]
+        EXCLUDED_MATERIALS = {Material.IRON}
 
         status = []
 
-        for mat in MaterialName:
+        for mat in Material:
 
             # 檢查是否為不支援材料
             if mat in EXCLUDED_MATERIALS:
                 continue
 
-            mat = MATERIALS.get(mat)
-
-            if not mat:
-                raise ValueError(f"Material {mat} not found")
-
             mat_icon    = mat.icon
-            mat_level   = building.get_rlevel(BUILDING_NAME, mat.id)
-            mat_current = building.get_contribution(BUILDING_NAME, mat.id)
+            mat_level   = building.get_rlevel(BUILDING_NAME, mat)
+            mat_current = building.get_contribution(BUILDING_NAME, mat)
             mat_require = building.get_resource_requirement(level=mat_level)
                 
             status.append(f"- {mat_icon} **{mat_current} / {mat_require}**（階級 **{mat_level}**）")
@@ -116,9 +111,9 @@ class SanctuaryEffectView(discord.ui.LayoutView):
         b = building.get(BUILDING_NAME)
 
         build_level = b.level
-        food_level  = building.get_rlevel(BUILDING_NAME, MaterialName.FOOD)
-        wood_level  = building.get_rlevel(BUILDING_NAME, MaterialName.WOOD)
-        stone_level = building.get_rlevel(BUILDING_NAME, MaterialName.STONE)
+        food_level  = building.get_rlevel(BUILDING_NAME, Material.FOOD)
+        wood_level  = building.get_rlevel(BUILDING_NAME, Material.WOOD)
+        stone_level = building.get_rlevel(BUILDING_NAME, Material.STONE)
         
         effect = "\n".join(
             [

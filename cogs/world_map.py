@@ -4,7 +4,7 @@ from discord.ext import commands
 
 from data import CONTAINERS, REGIONS
 
-from lib import container, player, region, role, view
+from lib import container, player, region, view
 from lib.system import turn
 
 from ui.button import CHARACTER_BUTTON, MAP_GUIDE_BUTTON
@@ -71,9 +71,6 @@ class WorldMapConfirmView(discord.ui.LayoutView):
 
         if success:
             turn.add(interaction.user.id, self.cost)
-
-            if isinstance(interaction.user, discord.Member) and self.destination.role_id is not None:
-                await role.switch(interaction.user, self.destination.role_id)
 
         c = discord.ui.Container()
         c.add_item(ui.TextDisplay(content=f"經過一段時間的跋涉後，你成功到達{self.destination.name}。"))

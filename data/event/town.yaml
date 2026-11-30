@@ -1,0 +1,12 @@
+id: town
+text: |
+  > 城鎮忽然顯現在你的面前！
+
+  周圍空無一人，在你面前有條道路可以前進。
+
+components:
+  choice:
+    - action: proceed
+      label: 前進
+    - action: leave
+      label: 離開

@@ -13,5 +13,3 @@ loot_table:
 events:
   - {id: river, weight: 100}
   - {id: mound, weight: 100}
-
-role_id: 1575254793440600064

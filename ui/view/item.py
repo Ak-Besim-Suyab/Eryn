@@ -5,7 +5,7 @@ from lib import player, view
 
 from data import ITEMS
 from data.schema import Item
-from data.schema.item_component import EQUIPMENT, FOOD, LOOT
+from data.schema.item import EQUIPMENT, FOOD, LOOT
 
 from models import ItemStack
 

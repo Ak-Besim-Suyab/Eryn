@@ -5,5 +5,7 @@ components:
   choice:
     - action: investigate
       label: 調查
+      requirement: {attribute: {perception: 5}}
+
     - action: fish
       label: 釣魚

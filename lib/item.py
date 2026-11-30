@@ -1,5 +1,5 @@
 from data import ITEMS, SLOTS
-from data.schema.item_component import EQUIPMENT
+from data.schema.item import EQUIPMENT
 
 from cores.logger import logger
 from cores.database import database

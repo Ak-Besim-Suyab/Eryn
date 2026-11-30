@@ -12,33 +12,9 @@ from .skill import *
 from .region import *
 from .component import ComponentMap
 from .item import *
-from .item_component import (
-    Food,
-    Affix,
-    Equipment,
-    Loot,
-    ItemComponent,
-    COMPONENTS,
-    FOOD,
-    LOOT,
-    EQUIPMENT,
-    AFFIX,
-)
-from .event import (
-    ComponentEvent,
-    ButtonEvent,
-    SelectEvent,
-    Event,
-)
-from .event_component import (
-    Choice,
-    EventComponent,
-    EVENT_COMPONENTS,
-    CHOICE,
-)
+from .event import *
 from .slot import *
 from .role import *
-from .material import *
 from .loot_table import *
 from .line import *
 from .race import *
@@ -68,7 +44,6 @@ __all__ = [
     'Event',
     'Slot',
     'Role',
-    'Material',
     'LootTable',
     'Line',
     'Race',

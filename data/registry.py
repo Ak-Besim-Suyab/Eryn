@@ -13,14 +13,13 @@ from data.schema import (
     Event,
     ComponentMap,
     Slot,
-    Material, 
     LootTable, 
     Line,
     Race,
     Skill,
 )
-from data.schema.item_component import COMPONENTS, ItemComponent
-from data.schema.event_component import EVENT_COMPONENTS, EventComponent
+from data.schema.item import COMPONENTS, ItemComponent
+from data.schema.event import EVENT_COMPONENTS, EventComponent
 
 from typing import Generic, TypeVar
 
@@ -119,10 +118,6 @@ class SlotStorage(Storage[Slot]):
     def __init__(self):
         super().__init__("data/slots", Slot)
 
-class MaterialStorage(Storage[Material]):
-    def __init__(self):
-        super().__init__("data/materials", Material)
-
 class ContainerStorage(Storage[Container]):
     def __init__(self):
         super().__init__("data/containers", Container)
@@ -217,7 +212,6 @@ REGIONS     = RegionStorage()
 ITEMS       = ItemStorage()
 EVENTS      = EventStorage()
 SLOTS       = SlotStorage()
-MATERIALS   = MaterialStorage()
 CONTAINERS  = ContainerStorage()
 ROLES       = RoleStorage()
 LOOT_TABLES = LootTableStorage()

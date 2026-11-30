@@ -5,5 +5,7 @@ components:
   choice:
     - action: dig
       label: 挖掘
+      requirement: {item: pickaxe}
+
     - action: ignore
       label: 忽略
