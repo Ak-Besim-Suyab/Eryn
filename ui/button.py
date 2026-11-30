@@ -28,7 +28,7 @@ class RollResultButton(discord.ui.Button):
             f"**總和**：{self.result.total}（難度 {self.result.difficulty}）",
             f"**判定**：{self.result.outcome.label}",
         ]
-        
+
         container = discord.ui.Container()
         container.add_item(discord.ui.TextDisplay(content="\n".join(lines)))
 

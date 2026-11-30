@@ -41,17 +41,8 @@ class Elin(commands.Bot):
             # 建築
             "cogs.buildings.sanctuary",
 
-            # 設定（圖案身分組）
-            "cogs.setting.ffxiv_role",
-            "cogs.setting.minecraft_role",
-            "cogs.setting.pikmin_role",
-            "cogs.setting.afternoon_tea_role",
-            "cogs.setting.plurk_role",
-
-            # 設定（顏色身分組）
-            "cogs.setting.gradient_role",
-            "cogs.setting.flower_role",
-            "cogs.setting.food_role",
+            # 設定（身分組）
+            "cogs.role_setting",
 
             # 隨機抽取系統
             "cogs.rock_paper_scissors",

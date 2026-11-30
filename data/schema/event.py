@@ -29,6 +29,7 @@ class Attribute:
 class Choice:
     action      : str
     label       : str
+    emoji       : str | None = None
     description : str | None = None
     requirement : dict | None = None
 

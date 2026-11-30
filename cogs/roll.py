@@ -122,9 +122,10 @@ class ChoiceSelect(ui.Select):
 
         options = [
             discord.SelectOption(
-                label=choice.label,
-                description=self.description(choice),
-                value=str(idx),
+                label       = choice.label,
+                emoji       = choice.emoji,
+                description = self.description(choice),
+                value       = str(idx),
             )
             for idx, choice in enumerate(choices)
         ]

@@ -6,9 +6,11 @@ components:
   choice:
     - action: fish
       label: 釣魚
+      emoji: 🎣
       description: 可以釣到魚
     - action: drink
       label: 喝水
+      emoji: 💧
       description: 恢復
     - action: leave
       label: 離開
