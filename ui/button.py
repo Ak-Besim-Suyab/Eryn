@@ -21,13 +21,14 @@ class RollResultButton(discord.ui.Button):
         )
 
     async def callback(self, interaction: discord.Interaction):
-        modifier = f"{self.result.modifier:+d}" if self.result.modifier else "0"
+
         lines = [
             f"**擲骰結果**：{self.result.roll}",
-            f"**補正值**：{modifier}",
+            f"**補正值**：{self.result.modifier:+d}",
             f"**總和**：{self.result.total}（難度 {self.result.difficulty}）",
             f"**判定**：{self.result.outcome.label}",
         ]
+        
         container = discord.ui.Container()
         container.add_item(discord.ui.TextDisplay(content="\n".join(lines)))
 

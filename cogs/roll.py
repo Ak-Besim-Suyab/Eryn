@@ -90,61 +90,87 @@ class RollEventView(ui.LayoutView):
 
         if self.event.image:
             container.add_item(ui.MediaGallery().add_item(media=self.event.image))
-            # container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
         container.add_item(ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
         container.add_item(ui.Section(self.event.text, accessory=RollResultButton(self.roll)))
-        container.add_item(ui.TextDisplay(content=f"**要做什麼？**"))
-
-        choices = self.event.get(CHOICE) or ()
-        if choices:
-            for choice in choices:
-                container.add_item(ui.Separator())
-                container.add_item(
-                    ui.Section(
-                        self.get_choice_content(choice),
-                        accessory=ChoiceButton(self.interaction.user.id, self.region, self.event.id, choice),
-                    )
-                )
 
         self.clear_items()
         self.add_item(container)
 
-    def get_choice_content(self, choice: Choice) -> str:
+        choices = self.event.get(CHOICE) or ()
+        if choices:
+            self.add_item(
+                ui.ActionRow(
+                    ChoiceSelect(self.interaction, self.region, self.event, choices)
+                )
+            )
+
+
+class ChoiceSelect(ui.Select):
+    def __init__(
+        self,
+        interaction : discord.Interaction,
+        region      : Region,
+        event       : Event,
+        choices     : tuple[Choice, ...],
+    ):
+        self.interaction = interaction
+        self.region      = region
+        self.event       = event
+        self.choices     = choices
+
+        options = [
+            discord.SelectOption(
+                label=choice.label,
+                description=self.description(choice),
+                value=str(idx),
+            )
+            for idx, choice in enumerate(choices)
+        ]
+
+        super().__init__(
+            placeholder="要做什麼？",
+            options=options,
+        )
+
+    @staticmethod
+    def description(choice: Choice) -> str | None:
+        """組合選項的描述與條件摘要"""
+        parts = []
+
+        if choice.description:
+            parts.append(choice.description)
+
         if choice.requirement:
             for key, value in choice.requirement.items():
                 if key == "item":
                     item = ITEMS.get(value)
                     if item:
-                        return f"**{choice.label}**\n-# 需要物品：{item.name}"
+                        parts.append(f"需要物品：{item.name}")
                 elif key == "attribute":
-                    for attr, min_value in value.items():
-                        attr_name = AttributeName(attr)
-                        return f"**{choice.label}**\n-# {attr_name.label}難度：{min_value}"
+                    if isinstance(value, dict):
+                        for attr, min_value in value.items():
+                            attr_name = AttributeName(attr)
+                            parts.append(f"{attr_name.label}難度：{min_value}")
+                    else:
+                        attr_name = AttributeName(value)
+                        parts.append(f"{attr_name.label}檢定")
 
-        return f"**{choice.label}**"
-
-
-class ChoiceButton(ui.Button):
-    def __init__(self, owner_id: int, region: Region, event_id: str, choice: Choice):
-        self.owner_id = owner_id
-        self.region   = region
-        self.event_id = event_id
-        self.choice   = choice
-
-        super().__init__(label="選擇", style=discord.ButtonStyle.secondary)
+        return "｜".join(parts)[:100] if parts else None
 
     async def callback(self, interaction: discord.Interaction):
-        if interaction.user.id != self.owner_id:
+        if interaction.user.id != self.interaction.user.id:
             await interaction.response.send_message(
-                view=_build_notice_view(f"這個事件屬於 <@{self.owner_id}>。"),
+                view=_build_notice_view(f"這個事件屬於 <@{self.interaction.user.id}>。"),
                 ephemeral=True,
             )
             return
 
-        ctx = action.ActionContext(interaction=interaction, choice=self.choice, region=self.region)
+        choice = self.choices[int(self.values[0])]
+        ctx    = action.ActionContext(interaction=interaction, choice=choice, region=self.region)
         result = action.resolve(ctx)
-        view = result.view or _build_notice_view(result.text)
+        view   = result.view or _build_notice_view(result.text)
         await interaction.response.send_message(view=view)
 
 

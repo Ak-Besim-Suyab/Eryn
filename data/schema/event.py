@@ -21,11 +21,27 @@ class SelectEvent(ComponentEvent):
 # -------------------------------------------------------
 
 @dataclass(frozen=True)
+class Attribute:
+    name: str
+    value: int
+
+@dataclass(frozen=True)
 class Choice:
     action      : str
     label       : str
-    description : str = ""
+    description : str | None = None
     requirement : dict | None = None
+
+class ChoiceComponent:
+    def __init__(self, name: str, component):
+        self.name = name
+        self.component = component
+
+    def __repr__(self):
+        return f"<ChoiceComponent `{self.name}`>"
+
+
+# -------------------------------------------------------
 
 class EventComponent:
     def __init__(self, name: str, component):
