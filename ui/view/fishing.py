@@ -52,36 +52,31 @@ class FishingResultView(discord.ui.LayoutView):
 
         self.clear_items()
         self.add_item(container)
-        self.add_item(
-            discord.ui.ActionRow(
-                FishingButton(label="繼續釣（難度 5）", region_id=self.region_id),
-                INVENTORY_BUTTON,
-            )
-        )
+        self.add_item(discord.ui.ActionRow(INVENTORY_BUTTON))
 
 
-class FishingButton(discord.ui.Button):
-    def __init__(
-        self,
-        label: str = "釣魚",
-        style: discord.ButtonStyle = discord.ButtonStyle.secondary,
-        region_id: str | None = None,
-    ):
-        self.region_id = region_id
-        super().__init__(
-            label=label,
-            style=style,
-        )
-
-    async def callback(self, interaction: discord.Interaction):
-        result = dice.roll(20, 5)
-        next_view = FishingResultView(interaction, result, region_id=self.region_id)
-
-        # 同一個使用者觸發時編輯原訊息，不同使用者時發送新訊息
-        if isinstance(self.view, FishingResultView) and interaction.user.id == self.view.interaction.user.id:
-            await interaction.response.edit_message(view=next_view)
-        else:
-            await interaction.response.send_message(view=next_view)
+# class FishingButton(discord.ui.Button):
+#     def __init__(
+#         self,
+#         label: str = "釣魚",
+#         style: discord.ButtonStyle = discord.ButtonStyle.secondary,
+#         region_id: str | None = None,
+#     ):
+#         self.region_id = region_id
+#         super().__init__(
+#             label=label,
+#             style=style,
+#         )
+#
+#     async def callback(self, interaction: discord.Interaction):
+#         result = dice.roll(20, 5)
+#         next_view = FishingResultView(interaction, result, region_id=self.region_id)
+#
+#         # 同一個使用者觸發時編輯原訊息，不同使用者時發送新訊息
+#         if isinstance(self.view, FishingResultView) and interaction.user.id == self.view.interaction.user.id:
+#             await interaction.response.edit_message(view=next_view)
+#         else:
+#             await interaction.response.send_message(view=next_view)
 
 
 def roll_item(interaction: discord.Interaction, region_id: str | None = None):
