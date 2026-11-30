@@ -13,7 +13,6 @@ fishing_messages = {
     Outcome.CRITICAL_FAILURE : "什麼都沒釣到，甚至不小心睡著了。",
 }
 
-
 class FishingResultView(discord.ui.LayoutView):
     def __init__(
         self,

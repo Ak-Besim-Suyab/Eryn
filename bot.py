@@ -31,7 +31,6 @@ class Elin(commands.Bot):
             "cogs.inventory",
             "cogs.leaderboard",
             "cogs.item",
-            "cogs.fishing",
             "cogs.roll",
             "cogs.equipment",
             "cogs.world_map",
