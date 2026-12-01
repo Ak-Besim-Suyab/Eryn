@@ -8,15 +8,7 @@ from data.schema.item import EQUIPMENT, FOOD, LOOT
 
 from models import ItemStack
 
-
-def _build_notice_view(message: str) -> ui.LayoutView:
-    """建立僅包含文字提示的容器視圖"""
-    container = ui.Container()
-    container.add_item(ui.TextDisplay(content=message))
-
-    notice = ui.LayoutView()
-    notice.add_item(container)
-    return notice
+from ui.view import NoticeView
 
 
 class ItemView(ui.LayoutView):
@@ -100,7 +92,7 @@ class UseSelect(ui.Select):
     async def callback(self, interaction: discord.Interaction):
         if isinstance(self.view, ItemView) and interaction.user.id != self.view.user.id:
             await interaction.response.send_message(
-                view=_build_notice_view(f"這個背包屬於 {self.view.user.mention}。"),
+                view=NoticeView(f"這個背包屬於 {self.view.user.mention}。"),
                 ephemeral=True,
             )
             return
@@ -118,7 +110,7 @@ class UseSelect(ui.Select):
                     v.render()
                     await interaction.edit_original_response(view=v)
 
-                await interaction.followup.send(view=_build_notice_view(msg), ephemeral=True)
+                await interaction.followup.send(view=NoticeView(msg), ephemeral=True)
 
             case "loot":
                 contents = {
@@ -145,6 +137,6 @@ class UseSelect(ui.Select):
 
             case _:
                 await interaction.followup.send(
-                    view=_build_notice_view(f"> *你拿起{self.item.name}，但似乎什麼事也不能做。*"),
+                    view=NoticeView(f"> *你拿起{self.item.name}，但似乎什麼事也不能做。*"),
                     ephemeral=True,
                 )

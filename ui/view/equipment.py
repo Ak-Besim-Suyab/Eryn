@@ -6,17 +6,7 @@ from data.schema.item import EQUIPMENT
 
 from lib import inventory, item, player
 
-from ui.view import Page
-
-
-def _build_notice_view(message: str) -> ui.LayoutView:
-    """建立僅包含文字提示的容器視圖"""
-    container = ui.Container()
-    container.add_item(ui.TextDisplay(content=message))
-
-    notice = ui.LayoutView()
-    notice.add_item(container)
-    return notice
+from ui.view import NoticeView, Page
 
 
 class EquipmentView(Page):
@@ -81,7 +71,7 @@ class UnequipButton(ui.Button):
     async def callback(self, interaction: discord.Interaction):
         if isinstance(self.view, Page) and interaction.user.id != self.view.user.id:
             await interaction.response.send_message(
-                view=_build_notice_view("這不是你的裝備欄。"),
+                view=NoticeView("這不是你的裝備欄。"),
                 ephemeral=True,
             )
             return
@@ -89,7 +79,7 @@ class UnequipButton(ui.Button):
         success = player.unequip(interaction.user.id, self.slot)
         if not success:
             await interaction.response.send_message(
-                view=_build_notice_view("該欄位目前沒有裝備可卸下。"),
+                view=NoticeView("該欄位目前沒有裝備可卸下。"),
                 ephemeral=True,
             )
             return
@@ -100,7 +90,7 @@ class UnequipButton(ui.Button):
             await interaction.response.edit_message(view=v)
         else:
             await interaction.response.send_message(
-                view=_build_notice_view("已成功卸下裝備。"),
+                view=NoticeView("已成功卸下裝備。"),
                 ephemeral=True,
             )
 
@@ -159,7 +149,7 @@ class QuickEquipButton(ui.Button):
     async def callback(self, interaction: discord.Interaction):
         if interaction.user.id != self.user.id:
             await interaction.response.send_message(
-                view=_build_notice_view("這不是你的裝備欄。"),
+                view=NoticeView("這不是你的裝備欄。"),
                 ephemeral=True,
             )
             return
@@ -172,4 +162,4 @@ class QuickEquipButton(ui.Button):
             v.render()
             await interaction.edit_original_response(view=v)
 
-        await interaction.followup.send(view=_build_notice_view(msg), ephemeral=True)
+        await interaction.followup.send(view=NoticeView(msg), ephemeral=True)

@@ -12,20 +12,8 @@ from data.schema.event import CHOICE
 from lib import action, condition
 from lib.util import dice, RollResult
 from ui.button import RollResultButton
+from ui.view import NoticeView
 
-
-def _build_notice_view(message: str, title: str | None = None) -> ui.LayoutView:
-    """建立僅包含文字提示的容器視圖"""
-    container = ui.Container()
-
-    if title:
-        container.add_item(ui.TextDisplay(content=f"## {title}"))
-
-    container.add_item(ui.TextDisplay(content=message))
-
-    view = ui.LayoutView()
-    view.add_item(container)
-    return view
 
 @dataclass
 class Session:
@@ -62,7 +50,7 @@ class RollCog(commands.Cog):
         
         if event is None:
             await interaction.response.send_message(
-                view=_build_notice_view(
+                view=NoticeView(
                     "你在附近四處探索了一番，但暫時沒有發現特別的事件。",
                     title=region.name,
                 ),
@@ -150,7 +138,7 @@ class ChoiceSelect(ui.Select):
     async def callback(self, interaction: discord.Interaction):
         if interaction.user.id != self.interaction.user.id:
             await interaction.response.send_message(
-                view=_build_notice_view(f"這個事件屬於 <@{self.interaction.user.id}>。"),
+                view=NoticeView(f"這個事件屬於 <@{self.interaction.user.id}>。"),
                 ephemeral=True,
             )
             return
@@ -160,12 +148,12 @@ class ChoiceSelect(ui.Select):
         # 檢查條件
         success, msg = condition.check_all(choice.requirements, interaction.user.id)
         if not success:
-            await interaction.response.send_message(view=_build_notice_view(msg, title=interaction.user.display_name), ephemeral=True)
+            await interaction.response.send_message(view=NoticeView(msg, title=interaction.user.display_name), ephemeral=True)
             return
 
         ctx    = action.ActionContext(interaction=interaction, choice=choice, region=self.region)
         result = action.resolve(ctx)
-        view   = result.view or _build_notice_view(result.text)
+        view   = result.view or NoticeView(result.text)
         await interaction.response.send_message(view=view)
 
 
