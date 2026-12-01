@@ -69,30 +69,20 @@ class UnequipButton(ui.Button):
         self.slot = slot
 
     async def callback(self, interaction: discord.Interaction):
+
+        await interaction.response.defer(ephemeral=True)
+
         if isinstance(self.view, Page) and interaction.user.id != self.view.user.id:
-            await interaction.response.send_message(
-                view=NoticeView("這不是你的裝備欄。"),
-                ephemeral=True,
-            )
+            await interaction.response.send_message(view=NoticeView("這不是你的裝備欄。"), ephemeral=True)
             return
 
-        success = player.unequip(interaction.user.id, self.slot)
-        if not success:
-            await interaction.response.send_message(
-                view=NoticeView("該欄位目前沒有裝備可卸下。"),
-                ephemeral=True,
-            )
-            return
+        success, message = player.unequip(interaction.user.id, self.slot)  
+        await interaction.followup.send(view=NoticeView(message), ephemeral=True)
 
-        if isinstance(self.view, Page):
-            v = self.view
-            v.render()
-            await interaction.response.edit_message(view=v)
-        else:
-            await interaction.response.send_message(
-                view=NoticeView("已成功卸下裝備。"),
-                ephemeral=True,
-            )
+        if isinstance(self.view, Page) and success:
+            view = self.view
+            view.render()
+            await interaction.edit_original_response(view=view)
 
 class EquipmentChooseView(Page):
     def __init__(self, user: discord.abc.User, slot: str):

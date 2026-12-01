@@ -14,6 +14,7 @@ from lib.util import dice, RollResult
 from ui.button import RollResultButton
 from ui.view import NoticeView
 
+from datetime import timedelta
 
 @dataclass
 class Session:
@@ -58,17 +59,21 @@ class RollCog(commands.Cog):
             )
             return
 
-        await interaction.response.send_message(view=RollEventView(interaction, roll, region, event))
-
+        view = RollEventView(interaction, roll, region, event)
+        response = await interaction.response.send_message(view=view)
+        view.message = response.resource
 
 class RollEventView(ui.LayoutView):
-    def __init__(self, interaction: discord.Interaction, roll: RollResult, region: Region, event: Event):
-        super().__init__(timeout=None)
+    def __init__(self, interaction: discord.Interaction, roll: RollResult, region: Region, event: Event, timeout: float = 30.0):
+        super().__init__(timeout=timeout)
 
         self.interaction = interaction
         self.roll        = roll
         self.region      = region
         self.event       = event
+        self.expires_at  = discord.utils.utcnow() + timedelta(seconds=timeout)
+
+        self.message: discord.Message | None = None
 
         self.render()
 
@@ -81,6 +86,7 @@ class RollEventView(ui.LayoutView):
 
         container.add_item(ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
         container.add_item(ui.Section(self.event.text, accessory=RollResultButton(self.roll)))
+        container.add_item(ui.TextDisplay(content=f"-# 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
 
         self.clear_items()
         self.add_item(container)
@@ -93,6 +99,14 @@ class RollEventView(ui.LayoutView):
                 )
             )
 
+    async def on_timeout(self):
+        if self.message is None:
+            return
+
+        try:
+            await self.message.edit(view=NoticeView("這個節點已消失。", title="提示"))
+        except discord.HTTPException:
+            pass  # 訊息可能已被刪除
 
 class ChoiceSelect(ui.Select):
     def __init__(
