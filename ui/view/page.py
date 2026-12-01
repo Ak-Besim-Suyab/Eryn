@@ -18,7 +18,9 @@ class Page(ABC, ui.LayoutView):
         self.render()
 
     @abstractmethod
-    def render(self): ...
+    def render(self):
+        """子類別必須實作此方法以建構或刷新介面"""
+        raise NotImplementedError("子類別必須實作 render() 方法")
 
     def page_action(self, total_pages: int):
         #NOTE: 之後看能不能把文字改成自訂圖案

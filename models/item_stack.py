@@ -1,6 +1,5 @@
 """該模組為道具堆疊模型，統一紀錄玩家持有的堆疊道具與裝備槽位狀態。
 """
-
 from peewee import *
 from cores.database import BaseModel
 from .player import Player
@@ -18,3 +17,8 @@ class ItemStack(BaseModel):
             (('player', 'item_id'), False),
             (('player', 'slot'), True),
         )
+
+    @property
+    def item(self):
+        from data import ITEMS
+        return ITEMS.get(self.item_id)

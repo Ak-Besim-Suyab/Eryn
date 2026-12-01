@@ -1,5 +1,4 @@
 from data import ITEMS, SLOTS
-from data.schema.item import EQUIPMENT
 
 from cores.logger import logger
 from cores.database import database
@@ -24,26 +23,12 @@ def is_valid(item_id: str, amount: int) -> bool:
     return True
 
 def give(player_id: int, item_id: str, amount: int = 1) -> bool:
-    """ 給予玩家物品，返回給予後的持有數量
-    """ 
+    """給予玩家物品並堆疊於未穿戴欄位，返回是否成功"""
     if not is_valid(item_id, amount):
-        return
-    
-    # 確保玩家存在
-    Player.get_or_create(id=player_id)
-
-    item = ITEMS.get(item_id)
-
-    if item is None:
         return False
 
-    if item.has(EQUIPMENT):
-        with database.atomic():
-            instance = ItemStack.create(player=player_id, item_id=item_id, quantity=1)
-
-            #NOTE: 這裡未來可能需要實作將獲得物品時得到的隨機詞綴存入 ItemAffix 資料表
-
-        return instance
+    # 確保玩家存在
+    Player.get_or_create(id=player_id)
 
     with database.atomic():
         entry, _ = ItemStack.get_or_create(
@@ -52,21 +37,20 @@ def give(player_id: int, item_id: str, amount: int = 1) -> bool:
             slot=None,
             defaults={"quantity": 0},
         )
-        
+
         (ItemStack
-            .update(quantity = ItemStack.quantity + amount)
+            .update(quantity=ItemStack.quantity + amount)
             .where(ItemStack.id == entry.id)
             .execute())
-    
+
     logger.debug(f"成功給予 {player_id} {amount} {item_id} (item)")
-        
     return True
 
 def remove(player_id: int, item_id: str, amount: int = 1) -> tuple[bool, int]:
     """移除玩家物品，回傳是否移除成功以及運算後的持有數量
     """
     if not is_valid(item_id, amount):
-        return
+        return False, 0
     
     with database.atomic():
         entry = ItemStack.get_or_none(
@@ -105,18 +89,11 @@ def summary_line(item_id: str, quantity: int) -> str:
         logger.warning(f"背包內存在未定義的道具: {item_id}")
         return f"{quantity} ❓ {item_id}"
 
-    if item.has_tags("equipment"):
-        lines = [
-            f"**{item.icon} {item.name}**",
-            f"-# {item.tooltip}",
-        ]
-        return "\n".join(lines)
-    
     lines = [
         f"**{item.icon} {item.name} ‧ {quantity}**",
         f"> -# {item.tooltip}",
     ]
-    
+
     return "\n".join(lines)
 
 def sort_key(row: ItemStack) -> tuple[float, str]:

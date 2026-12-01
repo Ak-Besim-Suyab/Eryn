@@ -3,7 +3,7 @@ from discord.ext import commands
 from discord import ui
 
 from data import LINES
-from data.enums import BuildingName, Material
+from data.enums import BuildingName, MaterialName
 
 from ui.button import BUILDING_GUIDE_BUTTON, RESOURCE_BUTTON
 from lib import building
@@ -75,11 +75,11 @@ class SanctuaryView(discord.ui.LayoutView):
     def status(self) -> discord.ui.TextDisplay:
 
         # 該建築不支援的材料
-        EXCLUDED_MATERIALS = {Material.IRON}
+        EXCLUDED_MATERIALS = {MaterialName.IRON}
 
         status = []
 
-        for mat in Material:
+        for mat in MaterialName:
 
             # 檢查是否為不支援材料
             if mat in EXCLUDED_MATERIALS:
@@ -111,9 +111,9 @@ class SanctuaryEffectView(discord.ui.LayoutView):
         b = building.get(BUILDING_NAME)
 
         build_level = b.level
-        food_level  = building.get_rlevel(BUILDING_NAME, Material.FOOD)
-        wood_level  = building.get_rlevel(BUILDING_NAME, Material.WOOD)
-        stone_level = building.get_rlevel(BUILDING_NAME, Material.STONE)
+        food_level  = building.get_rlevel(BUILDING_NAME, MaterialName.FOOD)
+        wood_level  = building.get_rlevel(BUILDING_NAME, MaterialName.WOOD)
+        stone_level = building.get_rlevel(BUILDING_NAME, MaterialName.STONE)
         
         effect = "\n".join(
             [

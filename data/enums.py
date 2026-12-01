@@ -1,6 +1,6 @@
 from enum import IntEnum, StrEnum, auto
 
-class Material(StrEnum):
+class MaterialName(StrEnum):
     FOOD  = auto()
     WOOD  = auto()
     STONE = auto()
@@ -23,8 +23,6 @@ class Material(StrEnum):
             self.STONE : "🪨",
             self.IRON  : "<:iron:1573435315522248725>",
         }[self]
-
-MaterialName = Material
 
 class CurrencyName(StrEnum):
     VIN = auto()

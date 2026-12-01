@@ -1,6 +1,9 @@
 serial: 10001
 id: fishing_rod
-tags: [fishing_rod]
+tags: 
+  - fishing_rod
+  - equipment
+  - main_hand
 
 name: 簡易釣竿
 description: 以粗糙手藝製作的釣竿，甚至有點說不上能用來釣魚。

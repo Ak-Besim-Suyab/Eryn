@@ -6,8 +6,8 @@ from models import Player, ItemStack, Statistic, Material, Currency
 from lib import item as itemlib
 from lib import material
 
-from data import LOOT_TABLES, ITEMS
-from data.enums import Material as MaterialEnum
+from data import LOOT_TABLES, ITEMS, SLOTS
+from data.enums import MaterialName
 from data.schema import Item
 from data.schema.item import EQUIPMENT, LOOT
 
@@ -121,76 +121,90 @@ def level_up(player_id: int) -> tuple[bool, int]:
     return upgraded, current_level
 
 def equip(player_id: int, item_id: str, slot: str) -> tuple[bool, str]:
-    """ 
-    裝備物品到指定欄位, 返回是否成功更改紀錄與對應輸出訊息
     """
-    #NOTE: 這裡有個問題, 是否會搜尋到名稱相同的裝備? 需要處理
-    instance = ItemStack.get_or_none(
-        ItemStack.player == player_id,
-        ItemStack.item_id == item_id,
-        ItemStack.quantity > 0,
-    )
-
-    # 沒有任何裝備存在
-    if instance is None:
-        return False, "找不到物品"
-
-    # 物品已被裝備
-    if instance.slot is not None:
-        return False, "物品已裝備"
-
+    從背包將 1 件物品裝備到對應欄位，返回 (是否成功, 提示訊息)
+    """
     item = ITEMS.get(item_id)
     component = item.get(EQUIPMENT) if item else None
 
-    # 沒有可裝備的標籤, 或該物品被定位成不可裝備
-    if component is None or component.slot is None:
+    # 沒有裝備元件或未定義可裝備槽位
+    if item is None or component is None or component.slot is None:
         return False, "物品無法裝備"
 
-    # 物品槽位與指定槽位不符
-    #NOTE: 之後在選取時可能就會直接過濾掉不可裝備的欄位, 目前保留檢查
-    if slot != component.slot:
+    # 未指定槽位時預設使用裝備本身定義的槽位
+    target_slot = slot or component.slot
+    if target_slot != component.slot:
         return False, "物品無法裝備到該欄位"
 
     with database.atomic():
-        # 尋找可裝備的物品
-        instance = (ItemStack
-                    .select()
-                    .where(ItemStack.player == player_id,
-                           ItemStack.item_id == item_id,
-                           ItemStack.quantity > 0,
-                           ItemStack.slot.is_null(True))
-                    .order_by(ItemStack.id)
-                    .first())
-        if instance is None:
+        # 檢查目標欄位是否已裝備相同物品
+        current = get_equipped(player_id, target_slot)
+        if current is not None and current.item_id == item_id:
+            return False, "物品已裝備"
+
+        # 尋找背包中未穿戴的堆疊列
+        stack = (ItemStack
+                 .select()
+                 .where(ItemStack.player == player_id,
+                        ItemStack.item_id == item_id,
+                        ItemStack.quantity > 0,
+                        ItemStack.slot.is_null(True))
+                 .order_by(ItemStack.id)
+                 .first())
+        if stack is None:
             return False, "找不到可裝備的物品"
-        
-        # 卸下舊裝備
-        (ItemStack
-        .update(slot=None)
-        .where(ItemStack.player == player_id, ItemStack.slot == slot)
-        .execute())
 
-        # 穿上裝備
-        (ItemStack
-        .update(slot=slot)
-        .where(ItemStack.id == instance.id)
-        .execute())
+        # 若目標欄位已有其他裝備，先卸下並堆疊回背包
+        if current is not None:
+            unequip(player_id, target_slot)
 
-    return True, "成功裝備"
+        # 從堆疊移出 1 件至裝備欄位
+        if stack.quantity == 1:
+            (ItemStack
+             .update(slot=target_slot)
+             .where(ItemStack.id == stack.id)
+             .execute())
+        else:
+            (ItemStack
+             .update(quantity=ItemStack.quantity - 1)
+             .where(ItemStack.id == stack.id)
+             .execute())
+            ItemStack.create(player=player_id, item_id=item_id, quantity=1, slot=target_slot)
 
-def unequip(player_id: int, slot: str) -> bool:
-    """ 移除指定欄位的物品，返回是否成功移除該筆紀錄
+    slot_obj  = SLOTS.get(target_slot)
+    slot_name = slot_obj.name if slot_obj else target_slot
+    return True, f"已將「{item.name}」裝備至{slot_name}。"
+
+def unequip(player_id: int, slot: str) -> tuple[bool, str]:
+    """
+    卸下指定欄位的物品並堆疊回背包，返回是否成功卸下
     """
     with database.atomic():
-        deleted = (ItemStack
-                   .update(slot=None)
-                   .where(
-                       ItemStack.player == player_id, 
-                       ItemStack.slot == slot, 
-                       ItemStack.slot.is_null(False))
-                    .execute())
 
-    return deleted > 0
+        equipped = ItemStack.get_or_none(ItemStack.player == player_id,
+                                         ItemStack.slot == slot)
+        
+        if equipped is None:
+            return False, "該欄位目前沒有任何裝備。"
+
+        # 查詢背包中是否有完全同種且未穿戴的堆疊，有的話合併數量，沒有就令 slot = None
+        stack = ItemStack.get_or_none(ItemStack.player == player_id,
+                                      ItemStack.item_id == equipped.item_id,
+                                      ItemStack.slot.is_null(True))
+        
+        if stack is not None:
+            (ItemStack
+             .update(quantity=ItemStack.quantity + equipped.quantity)
+             .where(ItemStack.item_id == stack.item_id)
+             .execute())
+            equipped.delete_instance()
+        else:
+            (ItemStack
+             .update(slot=None)
+             .where(ItemStack.item_id == equipped.item_id)
+             .execute())
+
+    return True, f"已成功卸下「{equipped.item.name}」。"
 
 def get_equipped(player_id: int, slot: str) -> ItemStack | None:
     """
@@ -237,10 +251,10 @@ def open_item(player_id: int, item: Item, times: int = 1) -> tuple[bool, dict]:
     for (loot_type, loot_id), quantity in looted.items():
         match loot_type:
             case "material" | "resource":
-                if loot_id not in MaterialEnum:
+                if loot_id not in MaterialName:
                     logger.warning(f"未知的材料類型: {loot_id}")
                     continue
-                mat = MaterialEnum(loot_id)
+                mat = MaterialName(loot_id)
                 material.give(player_id, loot_id, quantity)
                 # NOTE: 這裡之後改成 description.append(material.get_line(item_id, quantity))
                 item_lines.append(f"- {mat.icon}{mat.label} {quantity}")

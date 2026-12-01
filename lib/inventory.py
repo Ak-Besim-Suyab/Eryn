@@ -17,8 +17,8 @@ def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[lis
     .. player_id:: 玩家`id`
     .. item_ids:: 物品`id`串列, 未指定`None`時將列出所有物品
     """
-    # 最大行數 (不可變動)
-    MAX_ITEM_ROW = 10
+    # 最大顯示行數
+    MAX_DISPLAY_ROW = 10
 
     Player.get_or_create(id = player_id)
 
@@ -36,7 +36,7 @@ def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[lis
     rows = list(query)
     rows.sort(key=item.sort_key)
 
-    return _page_caculated(rows, page, MAX_ITEM_ROW)
+    return _page_caculated(rows, page, MAX_DISPLAY_ROW)
 
 def get_equip_page(page: int, player_id: int) -> tuple[list[tuple[str, str | None]], int, int]:
     """
