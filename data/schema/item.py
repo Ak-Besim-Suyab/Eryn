@@ -25,9 +25,9 @@ class Loot:
 # -------------------------------------------------------
 
 class ItemComponent:
-    def __init__(self, name: str, component):
+    def __init__(self, name: str, parse):
         self.name = name
-        self.component = component
+        self.parse = parse
 
     def __deepcopy__(self, memo):
         # 元件識別鍵採單例語意，避免 deepcopy 後無法在 ComponentMap 中匹配
@@ -38,8 +38,8 @@ class ItemComponent:
 
 COMPONENTS: dict[str, ItemComponent] = {}
 
-def create(name: str, component) -> ItemComponent:
-    COMPONENTS[name] = ItemComponent(name, component)
+def create(name: str, parse) -> ItemComponent:
+    COMPONENTS[name] = ItemComponent(name, parse)
     return COMPONENTS[name]
 
 FOOD      = create("food",      lambda raw: Food(**raw))

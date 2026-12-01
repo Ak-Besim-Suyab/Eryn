@@ -8,6 +8,7 @@ from .player import Player
 
 class ItemStack(BaseModel):
     player   = ForeignKeyField(Player, backref='item_stacks', on_delete='CASCADE')
+    
     item_id  = TextField()
     quantity = IntegerField(default=1)
     slot     = TextField(null=True)

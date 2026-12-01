@@ -21,33 +21,73 @@ class SelectEvent(ComponentEvent):
 # -------------------------------------------------------
 
 @dataclass(frozen=True)
-class Attribute:
-    name: str
-    value: int
+class HasItem:
+    item_id  : str
+    quantity : int
+
+    def describe(self) -> str:
+        from data import ITEMS
+
+        item = ITEMS.get(self.item_id)
+        name = item.name if item else self.item_id
+        return f"需要物品「{name}」×{self.quantity}" if self.quantity > 1 else f"需要物品「{name}」"
+
+@dataclass(frozen=True)
+class HasEquipment:
+    tags: tuple[str, ...]
+
+    def describe(self) -> str:
+        tags = "、".join(self.tags)
+        return f"需要裝備「{tags}」"
+
+Condition = HasItem | HasEquipment
 
 @dataclass(frozen=True)
 class Choice:
-    action      : str
-    label       : str
-    emoji       : str | None = None
-    description : str | None = None
-    requirement : dict | None = None
+    action       : str
+    label        : str
+    emoji        : str = "<:bundle:1470216682260791449>"
+    description  : str | None = None
+    requirements : tuple[Condition, ...] = ()
 
-class ChoiceComponent:
-    def __init__(self, name: str, component):
-        self.name = name
-        self.component = component
+    def __post_init__(self):
+        object.__setattr__(self, "requirements", parse_requirement(self.requirements))
 
-    def __repr__(self):
-        return f"<ChoiceComponent `{self.name}`>"
+def _item(raw: dict) -> tuple[Condition, ...]:
+    return tuple(HasItem(item_id=item_id, quantity=quantity) for item_id, quantity in raw.items())
 
+def _equipment(raw: str | list[str] | tuple[str, ...]) -> tuple[Condition, ...]:
+    tags = (raw,) if isinstance(raw, str) else tuple(raw)
+    return (HasEquipment(tags=tags),)
+
+CONDITION_PARSERS = {
+    "item"      : _item,
+    "equipment" : _equipment,
+}
+
+def parse_requirement(raw: dict | tuple[Condition, ...] | None) -> tuple[Condition, ...]:
+    """將原始需求資料轉換為 Condition 元組"""
+    if not raw:
+        return ()
+    if isinstance(raw, tuple):
+        return raw
+
+    result = []
+    for key, value in raw.items():
+        parse = CONDITION_PARSERS.get(key)
+        if parse is None:
+            raise ValueError(f"不支援的條件類型: {key}")
+            
+        result.extend(parse(value))
+    
+    return tuple(result)
 
 # -------------------------------------------------------
 
 class EventComponent:
-    def __init__(self, name: str, component):
+    def __init__(self, name: str, parse):
         self.name = name
-        self.component = component
+        self.parse = parse
 
     def __deepcopy__(self, memo):
         # 元件識別鍵採單例語意，避免 deepcopy 後無法在 ComponentMap 中匹配
@@ -58,18 +98,14 @@ class EventComponent:
 
 EVENT_COMPONENTS: dict[str, EventComponent] = {}
 
-def create(name: str, component) -> EventComponent:
-    EVENT_COMPONENTS[name] = EventComponent(name, component)
+def create(name: str, parse) -> EventComponent:
+    EVENT_COMPONENTS[name] = EventComponent(name, parse)
     return EVENT_COMPONENTS[name]
 
-def _parse_choices(raw) -> tuple[Choice, ...]:
-    """將原始選項資料轉換為 Choice 元組"""
-    if not raw:
-        return ()
-    if isinstance(raw, dict):
-        return (Choice(**raw),)
-    return tuple(Choice(**choice) for choice in raw)
+def _parse_choices(raw: list[dict]) -> tuple[Choice, ...]:
+    return tuple(Choice(**choice) for choice in raw or ())
 
+# 事件元件，Event 的 components 會使用這些元件來組裝
 CHOICE = create("choice", _parse_choices)
 
 # -------------------------------------------------------

@@ -6,11 +6,10 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from data import EVENTS, ITEMS, REGIONS
-from data.enums import AttributeName
+from data import EVENTS, REGIONS
 from data.schema import Choice, Event, Region
 from data.schema.event import CHOICE
-from lib import action
+from lib import action, condition
 from lib.util import dice, RollResult
 from ui.button import RollResultButton
 
@@ -143,20 +142,8 @@ class ChoiceSelect(ui.Select):
         if choice.description:
             parts.append(choice.description)
 
-        if choice.requirement:
-            for key, value in choice.requirement.items():
-                if key == "item":
-                    item = ITEMS.get(value)
-                    if item:
-                        parts.append(f"需要物品：{item.name}")
-                elif key == "attribute":
-                    if isinstance(value, dict):
-                        for attr, min_value in value.items():
-                            attr_name = AttributeName(attr)
-                            parts.append(f"{attr_name.label}難度：{min_value}")
-                    else:
-                        attr_name = AttributeName(value)
-                        parts.append(f"{attr_name.label}檢定")
+        for req in choice.requirements:
+            parts.append(req.describe())
 
         return "｜".join(parts)[:100] if parts else None
 
@@ -169,6 +156,13 @@ class ChoiceSelect(ui.Select):
             return
 
         choice = self.choices[int(self.values[0])]
+
+        # 檢查條件
+        success, msg = condition.check_all(choice.requirements, interaction.user.id)
+        if not success:
+            await interaction.response.send_message(view=_build_notice_view(msg, title=interaction.user.display_name), ephemeral=True)
+            return
+
         ctx    = action.ActionContext(interaction=interaction, choice=choice, region=self.region)
         result = action.resolve(ctx)
         view   = result.view or _build_notice_view(result.text)

@@ -16,4 +16,4 @@ tags: [example]
 components:
   choice:
     - {action: investigate, label: 調查}
-    - {action: leave, label: 離開}
+    - {action: leave      , label: 離開}

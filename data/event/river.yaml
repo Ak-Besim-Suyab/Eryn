@@ -6,11 +6,10 @@ components:
   choice:
     - action: fish
       label: 釣魚
-      emoji: 🎣
       description: 可以釣到魚
+      requirements:
+        equipment: [fishing_rod]
+
     - action: drink
       label: 喝水
-      emoji: 💧
-      description: 恢復
-    - action: leave
-      label: 離開
+      description: 可以減緩疲勞

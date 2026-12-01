@@ -80,7 +80,7 @@ class ItemStorage(Storage[Item]):
             if component is None:
                 raise ValueError(f"不支援的物品元件類型: {key}")
 
-            components[component] = component.component({} if value is None else value)
+            components[component] = component.parse({} if value is None else value)
 
         return Item(components=ComponentMap(components), **data)
 
@@ -175,7 +175,7 @@ class EventStorage(Storage[Event]):
             if component is None:
                 raise ValueError(f"不支援的事件元件類型: {key}")
 
-            components[component] = component.component(value)
+            components[component] = component.parse(value)
 
         return Event(components=ComponentMap(components), **data)
 

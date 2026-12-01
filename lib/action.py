@@ -7,7 +7,6 @@ from data.schema import Choice, Region
 from lib.util import dice
 from ui.view.fishing import FishingResultView
 
-
 @dataclass
 class Action:
     text: str = ""
@@ -16,13 +15,16 @@ class Action:
 
 @dataclass
 class ActionContext:
+    """
+    執行動作後的上下文，提供給動作處理函式的參數
+    """
     interaction : discord.Interaction
     choice      : Choice
     region      : Region | None = None
 
     @property
-    def player_id(self) -> int:
-        return self.interaction.user.id
+    def player(self) -> discord.User:
+        return self.interaction.user
 
 
 ACTIONS: dict[str, Callable[[ActionContext], Action]] = {}
@@ -40,7 +42,6 @@ def resolve(ctx: ActionContext) -> Action:
     if handler is None:
         return Action(text="什麼也沒發生。")
     return handler(ctx)
-
 
 # ----------------------------------------------------------------
 # Actions
