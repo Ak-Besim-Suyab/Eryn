@@ -23,9 +23,7 @@ class RollResult:
         return self.outcome in (Outcome.SUCCESS, Outcome.CRITICAL_SUCCESS)
 
 def parse(content: str) -> tuple[int, int] | None:
-    """
-    解析多面骰並返回數量與面數, 多面骰必須為桌上型遊戲格式, 例如: `1D20`
-    """
+    """解析多面骰並返回數量與面數, 多面骰必須為桌上型遊戲格式, 例如: `1D20`"""
     dice = DICE_PATTERN.match(content)
 
     if not dice:
@@ -41,13 +39,22 @@ def parse(content: str) -> tuple[int, int] | None:
 
     return count, sides
 
-def roll(sides: int, difficulty: int = 5, modifier: int = 0) -> RollResult:
+def roll(sides: int, difficulty: int = 5, modifier: int = 0, base: int = 2) -> RollResult:
     """
     計算指定面數的擲骰結果
+
+    Args:
+        sides      : 骰子面數
+        difficulty : 難度
+        modifier   : 修正值
+        base       : 最低成功值
+    
+    Returns:
+        RollResult : 擲骰結果資料物件
     """
     roll = random.randint(1, sides)
 
-    index = bisect.bisect([2, difficulty, sides], roll)
+    index = bisect.bisect([base, difficulty, sides], roll)
     outcome = Outcome(index)
     
     return RollResult(roll, modifier, difficulty, outcome)

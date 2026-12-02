@@ -55,6 +55,17 @@ class AttributeName(StrEnum):
             self.KARMA        : "善惡",
         }[self]
 
+class TagName(StrEnum):
+    FISHING_ROD = auto()
+    HELMET      = auto()
+
+    @property
+    def label(self) -> str:
+        return {
+            self.FISHING_ROD : "釣竿",
+            self.HELMET      : "頭盔",
+        }[self]
+
 class Outcome(IntEnum):
     CRITICAL_FAILURE = 0
     FAILURE          = 1

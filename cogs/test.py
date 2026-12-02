@@ -4,7 +4,7 @@ from discord import app_commands
 
 from lib.util.ansi import ANSI, wrap_ansi
 
-class UnitTestCog(commands.Cog):
+class TestCog(commands.Cog):
     """ 
     這個 Cog 用於需要線上運作的單元測試 (例如: 互動元件) 普通單元測試請使用 scripts
     """
@@ -14,7 +14,13 @@ class UnitTestCog(commands.Cog):
     @commands.command()
     @commands.is_owner()
     async def test(self, ctx: commands.Context):
-        pass
+        container = discord.ui.Container()
+        container.add_item(discord.ui.TextDisplay(content="## 森林"))
+        container.add_item(discord.ui.MediaGallery().add_item(media="https://i.imgur.com/abc123.jpg"))
+
+        view = discord.ui.LayoutView()
+        view.add_item(container)
+        await ctx.send(view=view)
 
     @commands.command()
     @commands.is_owner()
@@ -34,8 +40,8 @@ class UnitTestCog(commands.Cog):
 
     @app_commands.command(name="測試", description="測試")
     @app_commands.default_permissions(administrator=True)
-    async def unittest_slash(self, interaction: discord.Interaction):
+    async def test_slash(self, interaction: discord.Interaction):
         pass
 
 async def setup(bot: commands.Bot):
-    await bot.add_cog(UnitTestCog(bot))
+    await bot.add_cog(TestCog(bot))

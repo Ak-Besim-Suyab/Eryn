@@ -34,6 +34,7 @@ class Elin(commands.Bot):
             "cogs.roll",
             "cogs.equipment",
             "cogs.world_map",
+            "cogs.test",
 
             # 迴圈任務
             "cogs.loop.explore",
@@ -62,9 +63,6 @@ class Elin(commands.Bot):
             "cogs.admins.boot",
             "cogs.admins.house",
             "cogs.admins.give",
-
-            # 單元測試用
-            "cogs.admins.unittest",
         ]
 
         for extension in extensions:

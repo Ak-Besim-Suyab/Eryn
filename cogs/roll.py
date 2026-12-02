@@ -1,34 +1,38 @@
+import asyncio
 import random
 
-from dataclasses import dataclass
+from datetime import timedelta
+from typing import Callable
 
 import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
 from data import EVENTS, REGIONS
-from data.schema import Choice, Event, Region
-from data.schema.event import CHOICE
+from data.schema import (
+    Choice,
+    Event,
+    Region,
+    CHOICE,
+)
+
 from lib import action, condition
 from lib.util import dice, RollResult
+
 from ui.button import RollResultButton
-from ui.view import NoticeView
+from ui.view import CollectResultView, NoticeView
 
-from datetime import timedelta
-
-@dataclass
-class Session:
-    pass
 
 class RollCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+        self.active_views: dict[int, RollEventView] = {}
 
     @app_commands.command(name="擲骰", description="投擲骰子並開始冒險")
     async def roll(self, interaction: discord.Interaction):
 
         # 擲骰子
-        roll = dice.roll(20, 5)
+        roll = dice.roll(20, 2)
 
         # 根據結果決定地區池
         if roll.is_success():
@@ -50,21 +54,55 @@ class RollCog(commands.Cog):
             event = EVENTS.get(chosen.id)
         
         if event is None:
-            await interaction.response.send_message(
-                view=NoticeView(
-                    "你在附近四處探索了一番，但暫時沒有發現特別的事件。",
-                    title=region.name,
-                ),
-                ephemeral=True,
-            )
+            await interaction.response.send_message(view=NoticeView("你沒有發現特別的事件."), ephemeral=True)
             return
 
-        view = RollEventView(interaction, roll, region, event)
+        # 建立事件視圖
+        view = RollEventView(
+            interaction,
+            roll,
+            region,
+            event,
+            on_expire=lambda message_id: self.active_views.pop(message_id, None),
+        )
+
+        # 發送回應
         response = await interaction.response.send_message(view=view)
+
+        # 將本次回應的來源存入 view 中，以便後續使用
         view.message = response.resource
+        if view.message is not None:
+            self.active_views[view.message.id] = view
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+
+        # 檢查是否為機器人訊息或是否為回覆訊息
+        if message.author.bot or not message.reference:
+            return
+
+        # 檢查回覆訊息的類型
+        if message.reference.type != discord.MessageReferenceType.default:
+            return
+
+        # 查詢回覆訊息是否有對應的視圖
+        view = self.active_views.get(message.reference.message_id)
+        if view is None:
+            return
+
+        await view.on_reply(message)
+
 
 class RollEventView(ui.LayoutView):
-    def __init__(self, interaction: discord.Interaction, roll: RollResult, region: Region, event: Event, timeout: float = 30.0):
+    def __init__(
+        self,
+        interaction : discord.Interaction,
+        roll        : RollResult,
+        region      : Region,
+        event       : Event,
+        timeout     : float = 300.0,
+        on_expire   : Callable[[int], None] | None = None,
+    ):
         super().__init__(timeout=timeout)
 
         self.interaction = interaction
@@ -72,8 +110,15 @@ class RollEventView(ui.LayoutView):
         self.region      = region
         self.event       = event
         self.expires_at  = discord.utils.utcnow() + timedelta(seconds=timeout)
+        self.level       = 1
+        self.joined      : list[int] = []
 
-        self.message: discord.Message | None = None
+        self.message    : discord.Message | None = None
+        self._on_expire = on_expire
+        self._lock      = asyncio.Lock()
+
+        # DEMO 這裡會抽取隨機事件，並可使用關鍵字觸發結果
+        self.variant = ["stone"]
 
         self.render()
 
@@ -86,7 +131,11 @@ class RollEventView(ui.LayoutView):
 
         container.add_item(ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
         container.add_item(ui.Section(self.event.text, accessory=RollResultButton(self.roll)))
-        container.add_item(ui.TextDisplay(content=f"-# 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
+        
+        # DEMO 這裡會根據 variant 顯示不同的內容
+        container.add_item(ui.TextDisplay(content=f"- 好幾個地方散落著碎石堆，看起來可以收集。"))
+
+        container.add_item(ui.TextDisplay(content=f"-# 節點等級 {self.level} ‧ 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
 
         self.clear_items()
         self.add_item(container)
@@ -99,12 +148,34 @@ class RollEventView(ui.LayoutView):
                 )
             )
 
+    async def on_reply(self, message: discord.Message):
+        """有使用者回覆節點訊息時提升節點等級，並檢查是否包含關鍵字"""
+        async with self._lock:
+            if message.author.id not in self.joined:
+                self.joined.append(message.author.id)
+                self.level += 1
+
+                if self.message is not None:
+                    self.render()
+                    try:
+                        await self.message.edit(view=self)
+                    except discord.HTTPException:
+                        pass  # 訊息可能已被刪除
+
+            # 判斷回覆訊息是否包含關鍵字
+            if "收集" in message.content:
+                result = dice.roll(20, 5)
+                await message.reply(view=CollectResultView(message.author, result), mention_author=False)
+
     async def on_timeout(self):
         if self.message is None:
             return
 
+        if self._on_expire is not None:
+            self._on_expire(self.message.id)
+
         try:
-            await self.message.edit(view=NoticeView("這個節點已消失。", title="提示"))
+            await self.message.edit(view=NoticeView("節點已消失，這裡再也沒有任何東西。"))
         except discord.HTTPException:
             pass  # 訊息可能已被刪除
 
@@ -157,18 +228,26 @@ class ChoiceSelect(ui.Select):
             )
             return
 
+        await interaction.response.defer(ephemeral=True)
+
         choice = self.choices[int(self.values[0])]
 
         # 檢查條件
         success, msg = condition.check_all(choice.requirements, interaction.user.id)
-        if not success:
-            await interaction.response.send_message(view=NoticeView(msg, title=interaction.user.display_name), ephemeral=True)
-            return
 
-        ctx    = action.ActionContext(interaction=interaction, choice=choice, region=self.region)
-        result = action.resolve(ctx)
-        view   = result.view or NoticeView(result.text)
-        await interaction.response.send_message(view=view)
+        if success:
+            ctx       = action.ActionContext(interaction=interaction, choice=choice, region=self.region)
+            result    = action.resolve(ctx)
+            next_view = result.view or NoticeView(result.text)
+        else:
+            next_view = NoticeView(msg, title=interaction.user.display_name)
+
+        if isinstance(self.view, RollEventView):
+            v = self.view
+            v.render()
+            await interaction.edit_original_response(view=v)
+
+        await interaction.followup.send(view=next_view, ephemeral=not success)
 
 
 async def setup(bot: commands.Bot):

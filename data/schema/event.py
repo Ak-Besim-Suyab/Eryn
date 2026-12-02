@@ -1,6 +1,8 @@
 import discord
 from dataclasses import dataclass, field
 
+from data.enums import TagName
+
 from .component import ComponentMap
 
 @dataclass
@@ -37,8 +39,8 @@ class HasEquipment:
     tags: tuple[str, ...]
 
     def describe(self) -> str:
-        tags = "、".join(self.tags)
-        return f"需要裝備「{tags}」"
+        tags = "、".join(TagName(tag).label for tag in self.tags)
+        return f"需要裝備任意{tags}"
 
 Condition = HasItem | HasEquipment
 
