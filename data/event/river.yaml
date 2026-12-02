@@ -1,14 +1,21 @@
+# starter
+
 id: river
-text: 清澈的細小溪流出現在你的面前，可以清晰看見有魚正在水裡游動。
+text: "**投擲骰子後，稀疏的樹林忽然從虛空中顯現在你的面前**"
+# description: "細小的溪河從你腳邊緩緩流過，你聞到森林裡清新的空氣，周圍還有些許動物的腳印。"
 image: https://cdn.discordapp.com/attachments/1491046495812718672/1576691359497191575/forest.jpg
 
 components:
+  objects:
+    - id: rubble
+      name: 碎石
+      description: 好幾個地方散落著碎石堆，看起來可以收集
+
   choice:
     - action: fish
       label: 釣魚
       requirements:
         equipment: [fishing_rod]
-
     - action: drink
       label: 喝水
       description: 可以減緩疲勞

@@ -8,7 +8,7 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from data import EVENTS, REGIONS
+from data import EVENTS, REGIONS, ITEMS
 from data.schema import (
     Choice,
     Event,
@@ -110,50 +110,53 @@ class RollEventView(ui.LayoutView):
         self.region      = region
         self.event       = event
         self.expires_at  = discord.utils.utcnow() + timedelta(seconds=timeout)
-        self.level       = 1
-        self.joined      : list[int] = []
+        
+        self.joined: list[int] = []
 
         self.message    : discord.Message | None = None
         self._on_expire = on_expire
         self._lock      = asyncio.Lock()
 
-        # DEMO 這裡會抽取隨機事件，並可使用關鍵字觸發結果
-        self.variant = ["stone"]
+        # 事件開始時，隨機抽取物品，後續可以透過調查或感知檢定增加
+        self.items = [ITEMS.get(item_id) for item_id in self.event.items]
 
         self.render()
 
     def render(self):
         container = ui.Container()
 
+        container.add_item(ui.TextDisplay(content=f"## {self.region.name}"))
+
         if self.event.image:
             container.add_item(ui.MediaGallery().add_item(media=self.event.image))
-            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+            container.add_item(ui.Separator())
 
-        container.add_item(ui.TextDisplay(content=f"### {self.interaction.user.display_name}"))
-        container.add_item(ui.Section(self.event.text, accessory=RollResultButton(self.roll)))
-        
-        # DEMO 這裡會根據 variant 顯示不同的內容
-        container.add_item(ui.TextDisplay(content=f"- 好幾個地方散落著碎石堆，看起來可以收集。"))
+        container.add_item(ui.Section(f"**{self.event.text}**", accessory=RollResultButton(self.roll)))
+        container.add_item(ui.Separator())
 
-        container.add_item(ui.TextDisplay(content=f"-# 節點等級 {self.level} ‧ 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
+        for item in self.items:
+            container.add_item(ui.TextDisplay(content=f"- {item.description}"))
+
+        container.add_item(ui.Separator())
+
+        container.add_item(ui.TextDisplay(content=f"-# 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
 
         self.clear_items()
         self.add_item(container)
 
-        choices = self.event.get(CHOICE) or ()
-        if choices:
-            self.add_item(
-                ui.ActionRow(
-                    ChoiceSelect(self.interaction, self.region, self.event, choices)
-                )
-            )
+        # choices = self.event.get(CHOICE) or ()
+        # if choices:
+        #     self.add_item(
+        #         ui.ActionRow(
+        #             ChoiceSelect(self.interaction, self.region, self.event, choices)
+        #         )
+        #     )
 
     async def on_reply(self, message: discord.Message):
         """有使用者回覆節點訊息時提升節點等級，並檢查是否包含關鍵字"""
         async with self._lock:
             if message.author.id not in self.joined:
                 self.joined.append(message.author.id)
-                self.level += 1
 
                 if self.message is not None:
                     self.render()
@@ -161,6 +164,9 @@ class RollEventView(ui.LayoutView):
                         await self.message.edit(view=self)
                     except discord.HTTPException:
                         pass  # 訊息可能已被刪除
+            
+            if "調查" in message.content:
+                await message.reply("你仔細觀察四周", mention_author=False)
 
             # 判斷回覆訊息是否包含關鍵字
             if "收集" in message.content:

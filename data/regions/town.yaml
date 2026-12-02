@@ -1,6 +1,3 @@
 id: town
 name: 城鎮
 description: 這裡是城鎮。
-
-events:
-  - {id: town, weight: 100}

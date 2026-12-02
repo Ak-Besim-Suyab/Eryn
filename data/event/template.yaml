@@ -1,7 +1,6 @@
 # id         : 事件識別碼, 用於邏輯中直接透過識別碼取得事件物件
 # title      : 事件標題（選填）
 # text       : 事件描述內文
-# tags       : 事件標籤, 便於依地區或活動類型查詢事件（選填）
 # components : 事件元件, 以元件名稱為鍵對應各自的參數, 可用元件: choice
 #
 # :: choice:
@@ -11,7 +10,6 @@
 id: template
 title: 模板事件
 text: 這是測試事件的描述內容。
-tags: [example]
 
 components:
   choice:

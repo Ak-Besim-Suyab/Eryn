@@ -48,7 +48,7 @@ class CollectResultView(discord.ui.LayoutView):
             items = roll_item(self.user)
             if items:
                 container.add_item(discord.ui.Separator())
-                container.add_item(discord.ui.TextDisplay(content="-# 獲得資源\n" + "\n".join(items)))
+                container.add_item(discord.ui.TextDisplay(content="-# 獲得材料\n" + "\n".join(items)))
 
         self.clear_items()
         self.add_item(container)

@@ -164,8 +164,6 @@ class EventStorage(Storage[Event]):
     def _parse(self, data: dict) -> Event:
         """將原始事件資料中的 components 依 EVENT_COMPONENTS 定義轉換為對應元件"""
         data = data.copy()
-        if data.get("tags") is None:
-            data.pop("tags", None)
 
         raw_components = data.pop("components", None) or {}
         components = {}
@@ -181,18 +179,6 @@ class EventStorage(Storage[Event]):
 
     def get_all(self) -> list[Event]:
         return [deepcopy(data) for data in self._storage.values()]
-
-    def find_tags(self, *tags, match_any: bool = False) -> list[Event]:
-        tag_set = set(tags)
-        matches = []
-
-        for data in self._storage.values():
-            event_tags = data.tags
-            found = not tag_set.isdisjoint(event_tags) if match_any else tag_set.issubset(event_tags)
-            if found:
-                matches.append(deepcopy(data))
-
-        return matches
 
     def find(self, component: EventComponent) -> list[Event]:
         """

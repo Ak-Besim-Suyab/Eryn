@@ -84,6 +84,13 @@ def parse_requirement(raw: dict | tuple[Condition, ...] | None) -> tuple[Conditi
     
     return tuple(result)
 
+@dataclass
+class Entity:
+    id: str
+    name: str
+    description: str
+    loot_tables: tuple[str, ...] = ()
+
 # -------------------------------------------------------
 
 class EventComponent:
@@ -104,11 +111,8 @@ def create(name: str, parse) -> EventComponent:
     EVENT_COMPONENTS[name] = EventComponent(name, parse)
     return EVENT_COMPONENTS[name]
 
-def _parse_choices(raw: list[dict]) -> tuple[Choice, ...]:
-    return tuple(Choice(**choice) for choice in raw or ())
-
-# 事件元件，Event 的 components 會使用這些元件來組裝
-CHOICE = create("choice", _parse_choices)
+CHOICE = create("choice", lambda raw: tuple(Choice(**choice) for choice in raw or ()))
+ENTITY = create("entity", lambda raw: tuple(Entity(**entity) for entity in raw or ()))
 
 # -------------------------------------------------------
 
@@ -117,16 +121,12 @@ class Event:
     """
     遊戲事件資料物件
     """
-    id: str
-    text: str  = ""
-    image: str | None = None
-    title: str = ""
+    id    : str
+    text  : str        = ""
+    image : str | None = None
+    title : str        = ""
 
-    tags: list[str]          = field(default_factory=list)
     components: ComponentMap = field(default_factory=lambda: ComponentMap({}))
-
-    def has_tags(self, *tags) -> bool:
-        return set(tags).issubset(self.tags)
 
     def get(self, type, default=None):
         return self.components.get(type, default)
