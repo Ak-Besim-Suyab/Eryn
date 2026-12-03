@@ -26,6 +26,7 @@ class Elin(commands.Bot):
 
         extensions = [
             # 常態指令
+            "cogs.ai",
             "cogs.character_tab",
             "cogs.stash",
             "cogs.inventory",

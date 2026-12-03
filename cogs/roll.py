@@ -13,7 +13,9 @@ from data.schema import (
     Choice,
     Event,
     Region,
+    EventEntity,
     CHOICE,
+    ENTITY,
 )
 
 from lib import action, condition
@@ -117,8 +119,8 @@ class RollEventView(ui.LayoutView):
         self._on_expire = on_expire
         self._lock      = asyncio.Lock()
 
-        # 事件開始時，隨機抽取物品，後續可以透過調查或感知檢定增加
-        self.items = [ITEMS.get(item_id) for item_id in self.event.items]
+        # NOTE: 後續修改為事件開始時，隨機抽取物品，後續可以透過調查或感知檢定增加
+        self.entities: tuple[EventEntity, ...] = self.event.get(ENTITY) if self.event.has(ENTITY) else ()
 
         self.render()
 
@@ -134,12 +136,18 @@ class RollEventView(ui.LayoutView):
         container.add_item(ui.Section(f"**{self.event.text}**", accessory=RollResultButton(self.roll)))
         container.add_item(ui.Separator())
 
-        for item in self.items:
-            container.add_item(ui.TextDisplay(content=f"- {item.description}"))
-
+        entity_descriptions = []
+        if self.entities:
+            for entity in self.entities:
+                entity_descriptions.append(f"- {entity.description}")
+        else:
+            entity_descriptions.append("> *無*")
+        
+        container.add_item(ui.TextDisplay(content="**已發現的結果**"))
+        container.add_item(ui.TextDisplay(content="\n".join(entity_descriptions)))
         container.add_item(ui.Separator())
 
-        container.add_item(ui.TextDisplay(content=f"-# 節點將在 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
+        container.add_item(ui.TextDisplay(content=f"-# 節點將於 {discord.utils.format_dt(self.expires_at, 'R')} 消失"))
 
         self.clear_items()
         self.add_item(container)

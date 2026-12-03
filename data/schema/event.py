@@ -85,17 +85,20 @@ def parse_requirement(raw: dict | tuple[Condition, ...] | None) -> tuple[Conditi
     return tuple(result)
 
 @dataclass
-class Entity:
-    id: str
-    name: str
-    description: str
-    loot_tables: tuple[str, ...] = ()
+class EventEntity:
+    id          : str
+    name        : str
+    description : str
+    loot_tables : tuple[str, ...] = ()
+
+    def __post_init__(self):
+        self.loot_tables = tuple(self.loot_tables) if self.loot_tables else ()
 
 # -------------------------------------------------------
 
 class EventComponent:
     def __init__(self, name: str, parse):
-        self.name = name
+        self.name  = name
         self.parse = parse
 
     def __deepcopy__(self, memo):
@@ -112,7 +115,7 @@ def create(name: str, parse) -> EventComponent:
     return EVENT_COMPONENTS[name]
 
 CHOICE = create("choice", lambda raw: tuple(Choice(**choice) for choice in raw or ()))
-ENTITY = create("entity", lambda raw: tuple(Entity(**entity) for entity in raw or ()))
+ENTITY = create("entities", lambda raw: tuple(EventEntity(**entity) for entity in raw or ()))
 
 # -------------------------------------------------------
 
@@ -124,7 +127,7 @@ class Event:
     id    : str
     text  : str        = ""
     image : str | None = None
-    title : str        = ""
+    title : str | None = None
 
     components: ComponentMap = field(default_factory=lambda: ComponentMap({}))
 

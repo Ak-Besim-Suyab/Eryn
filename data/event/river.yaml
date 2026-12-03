@@ -6,10 +6,15 @@ text: "**投擲骰子後，稀疏的樹林忽然從虛空中顯現在你的面�
 image: https://cdn.discordapp.com/attachments/1491046495812718672/1576691359497191575/forest.jpg
 
 components:
-  objects:
+  entities:
     - id: rubble
       name: 碎石
       description: 好幾個地方散落著碎石堆，看起來可以收集
+      loot_tables: [rubble]
+    - id: fishes
+      name: 魚群
+      description: 數個魚群正在溪河裡游動
+      loot_tables: [fish]
 
   choice:
     - action: fish
