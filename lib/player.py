@@ -6,7 +6,7 @@ from models import Player, ItemStack, Statistic, Material, Currency
 from lib import item as itemlib
 from lib import material
 
-from data import LOOT_TABLES, ITEMS, SLOTS
+from data import LOOT_TABLES, ITEMS, SLOTS, RACES, JOBS
 from data.enums import MaterialName
 from data.schema import Item
 from data.schema.item import EQUIPMENT, LOOT
@@ -46,12 +46,63 @@ def get_region(player_id: int) -> str:
     player, _ = Player.get_or_create(id=player_id)
     return player.region
 
-def get_race(player_id: int):
+def get_race(player_id: int) -> str | None:
     """
     取得玩家種族
     """
     player, _ = Player.get_or_create(id=player_id)
     return player.race
+
+def set_race(player_id: int, race_id: str | None) -> bool:
+    """
+    設定玩家種族，回傳是否成功更新資料庫
+    """
+    if race_id is not None and race_id not in RACES:
+        logger.warning(f"出現未定義的種族: {race_id}")
+        return False
+
+    Player.get_or_create(id=player_id)
+
+    with database.atomic():
+        updated = (Player
+                   .update(race=race_id)
+                   .where(Player.id == player_id)
+                   .execute())
+
+    if not updated:
+        return False
+
+    logger.debug(f"已將玩家 {player_id} 的種族設定為 {race_id}")
+    return True
+
+def get_job(player_id: int) -> str | None:
+    """
+    取得玩家職業
+    """
+    player, _ = Player.get_or_create(id=player_id)
+    return player.job
+
+def set_job(player_id: int, job_id: str | None) -> bool:
+    """
+    設定玩家職業，回傳是否成功更新資料庫
+    """
+    if job_id is not None and job_id not in JOBS:
+        logger.warning(f"出現未定義的職業: {job_id}")
+        return False
+
+    Player.get_or_create(id=player_id)
+
+    with database.atomic():
+        updated = (Player
+                   .update(job=job_id)
+                   .where(Player.id == player_id)
+                   .execute())
+
+    if not updated:
+        return False
+
+    logger.debug(f"已將玩家 {player_id} 的職業設定為 {job_id}")
+    return True
 
 def get_experience_requirement(level: int) -> float:
     """

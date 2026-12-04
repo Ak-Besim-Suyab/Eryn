@@ -4,6 +4,7 @@ from discord import app_commands
 
 from datetime import datetime, timezone
 
+from data import JOBS, RACES
 from lib import player, region
 
 from ui.button import RESOURCE_BUTTON
@@ -54,7 +55,12 @@ def character_section(member: discord.Member) -> discord.ui.Section:
     p = player.get(member.id)
     s = player.get_statistic(member.id)
 
+    race = RACES.get(p.race) if p.race else None
+    job  = JOBS.get(p.job)   if p.job  else None
+
     player_name       = member.display_name
+    player_race       = race.name if race else "未選擇"
+    player_job        = job.name  if job  else "未選擇"
     player_level      = p.level
     player_experience = round(p.experience, 1)
     player_region     = region.get_name(p.region)
@@ -84,6 +90,8 @@ def character_section(member: discord.Member) -> discord.ui.Section:
             f"- 名稱：**{player_name}**",
             f"- 等級：**{player_level:,}**",
             f"- 經驗值：**{player_experience:,} / {player.get_experience_requirement(player_level):,}**",
+            f"- 種族：**{player_race}**",
+            f"- 職業：**{player_job}**",
             f"- 位置：**{player_region}**",
             f"- 回合數：**{player_turn:,}**",
             "### 加入時間",

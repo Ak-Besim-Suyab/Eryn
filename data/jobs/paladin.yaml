@@ -1,0 +1,16 @@
+id: paladin
+name: 聖騎士
+outline: 神職者與守護者，兼具防禦與治療能力。
+
+description: |
+  聖騎士是神聖力量的化身，他們擁有強大的防禦能力和治療能力。
+  聖騎士可以從信仰中獲得力量。
+
+modifiers:
+  attributes:
+    str: 3
+    con: 3
+    dex: 0
+    per: 0
+    int: 2
+    cha: 2

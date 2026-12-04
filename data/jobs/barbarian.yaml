@@ -1,9 +1,16 @@
 id: barbarian
 name: 野蠻人
+outline: 魯莽的狂戰士，犧牲防禦以換取強大的攻擊能力。
+
+description: |
+  野蠻人以狂暴的戰鬥風格聞名，它們的特點是強大的攻擊力和狂暴的戰鬥能力。
+  野蠻人擁有高強的體能和戰鬥直覺。
 
 modifiers:
   attributes:
-    str: 2
-    con: 2
+    str: 4
+    con: 3
     dex: -1
+    per: -1
     int: -1
+    cha: 0

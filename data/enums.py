@@ -55,6 +55,20 @@ class AttributeName(StrEnum):
             self.KARMA        : "善惡",
         }[self]
 
+    @property
+    def field(self) -> str:
+        return {
+            self.STRENGTH     : "str",
+            self.CONSTITUTION : "con",
+            self.DEXTERITY    : "dex",
+            self.PERCEPTION   : "per",
+            self.INTELLIGENCE : "int",
+            self.CHARISMA     : "cha",
+            self.LUCK         : "luck",
+            self.SANITY       : "sanity",
+            self.KARMA        : "karma",
+        }[self]
+
 class TagName(StrEnum):
     FISHING_ROD = auto()
     HELMET      = auto()

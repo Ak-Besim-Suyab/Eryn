@@ -47,6 +47,7 @@ __all__ = [
     'Role',
     'LootTable',
     'Line',
+    'ProfileOption',
     'Race',
     'Job',
 ]

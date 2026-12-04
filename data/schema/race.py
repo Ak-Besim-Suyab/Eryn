@@ -48,12 +48,14 @@ ATTRIBUTES = create("attributes", lambda raw: Attribute(**(raw or {})))
 # -------------------------------------------------------
 
 @dataclass(frozen=True)
-class Race:
+class ProfileOption:
     """
-    種族資料物件
+    種族、職業等角色選項共用資料基底
     """
-    id   : str
-    name : str
+    id          : str
+    name        : str
+    outline     : str = ""
+    description : str = ""
 
     modifiers: ComponentMap = field(default_factory=lambda: ComponentMap({}))
 
@@ -64,14 +66,13 @@ class Race:
         return self.modifiers.has(type)
 
 @dataclass(frozen=True)
-class Job:
-    id   : str
-    name : str
-    
-    modifiers: ComponentMap = field(default_factory=lambda: ComponentMap({}))
+class Race(ProfileOption):
+    """
+    種族資料物件
+    """
 
-    def get(self, type, default=None):
-        return self.modifiers.get(type, default)
-
-    def has(self, type) -> bool:
-        return self.modifiers.has(type)
+@dataclass(frozen=True)
+class Job(ProfileOption):
+    """
+    職業資料物件
+    """

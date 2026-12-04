@@ -23,7 +23,7 @@ from data.schema.item import COMPONENTS, ItemComponent
 from data.schema.event import EVENT_COMPONENTS, EventComponent
 from data.schema.race import MODIFIERS, Modifiers
 
-from typing import Generic, TypeVar
+from typing import Generic, Iterator, TypeVar
 
 T = TypeVar("T")
 
@@ -37,6 +37,10 @@ class Storage(Generic[T]):
 
     def __contains__(self, key) -> bool:
         return key in self._storage
+
+    def __iter__(self) -> Iterator[T]:
+        for data in self._storage.values():
+            yield deepcopy(data)
 
     def load(self):
         raw = file.load_dir(self._path)

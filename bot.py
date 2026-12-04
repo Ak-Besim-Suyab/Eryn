@@ -64,6 +64,7 @@ class Elin(commands.Bot):
             "cogs.admins.boot",
             "cogs.admins.house",
             "cogs.admins.give",
+            "cogs.admins.set",
             "cogs.admins.test",
         ]
 
