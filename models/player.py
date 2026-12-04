@@ -2,13 +2,12 @@ from peewee import *
 from cores.database import BaseModel
 
 class Player(BaseModel):
-
     id           = IntegerField(primary_key=True)
     display_name = TextField(default="無名的旅人")
     level        = IntegerField(default=1)
     experience   = FloatField(default=0.0)
 
-    race   = TextField(default="yemir")
+    race   = TextField(null=True)
     region = TextField(default="port_norse")
 
     turn = IntegerField(default=0)

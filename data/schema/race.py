@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+from .component import ComponentMap
+
 # 裝備欄位與對應名稱
 SLOT_CACHES = {
     "main_hand": "主手",
@@ -17,10 +19,51 @@ SLOT_CACHES = {
     None       : "無",
 }
 
+@dataclass(frozen=True)
+class Attribute:
+    str: int = 0
+    con: int = 0
+    dex: int = 0
+    per: int = 0
+    int: int = 0
+    cha: int = 0
+
+
+class RaceModifiers:
+    def __init__(self, name: str, parse):
+        self.name  = name
+        self.parse = parse
+
+    def __deepcopy__(self, memo):
+        # 元件識別鍵採單例語意，避免 deepcopy 後無法在 ComponentMap 中匹配
+        return self
+
+    def __repr__(self):
+        return f"<RaceModifiers `{self.name}`>"
+
+MODIFIERS: dict[str, RaceModifiers] = {}
+
+def create(name: str, parse) -> RaceModifiers:
+    MODIFIERS[name] = RaceModifiers(name, parse)
+    return MODIFIERS[name]
+
+ATTRIBUTES = create("attributes", lambda raw: Attribute(**(raw or {})))
+
+# -------------------------------------------------------
+
 @dataclass
 class Race:
-    id: str
-    name: str
-    slots: list[str] = field(default_factory=list)
+    """
+    種族資料物件
+    """
+    id   : str
+    name : str
 
-#NOTE: Race 只知道他有什麼初始裝備欄位, 欄位的其他具體行為則從邏輯裡獲取
+    modifiers: ComponentMap = field(default_factory=lambda: ComponentMap({}))
+
+    def get(self, type, default=None):
+        return self.modifiers.get(type, default)
+
+    def has(self, type) -> bool:
+        return self.modifiers.has(type)
+

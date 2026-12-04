@@ -20,6 +20,7 @@ from data.schema import (
 )
 from data.schema.item import COMPONENTS, ItemComponent
 from data.schema.event import EVENT_COMPONENTS, EventComponent
+from data.schema.race import MODIFIERS, RaceModifiers
 
 from typing import Generic, TypeVar
 
@@ -149,6 +150,42 @@ class LineStorage(Storage[Line]):
 class RaceStorage(Storage[Race]):
     def __init__(self):
         super().__init__("data/races", Race)
+
+    def load(self):
+        raw = file.load_dir(self._path)
+        if not raw:
+            logger.warning(f"路徑所取得的資料為空: {self._path}")
+
+        self._storage = {name: self._parse(data) for name, data in raw.items()}
+
+    def _parse(self, data: dict) -> Race:
+        """將原始種族資料中的 modifiers 依 MODIFIERS 定義轉換為對應修正元件"""
+        data = data.copy()
+
+        raw_modifiers = data.pop("modifiers", None) or {}
+        modifiers = {}
+
+        for key, value in raw_modifiers.items():
+            modifier = MODIFIERS.get(key)
+            if modifier is None:
+                raise ValueError(f"不支援的種族修正類型: {key}")
+
+            modifiers[modifier] = modifier.parse(value)
+
+        return Race(modifiers=ComponentMap(modifiers), **data)
+
+    def get_all(self) -> list[Race]:
+        return [deepcopy(data) for data in self._storage.values()]
+
+    def find(self, modifier: RaceModifiers) -> list[Race]:
+        """
+        返回包含指定修正元件的所有種族
+        """
+        return [
+            deepcopy(data)
+            for data in self._storage.values()
+            if data.has(modifier)
+        ]
 
 class EventStorage(Storage[Event]):
     def __init__(self):

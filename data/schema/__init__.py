@@ -31,6 +31,8 @@ __all__ = [
     'Loot',
     'ItemComponent',
     'EventComponent',
+    'RaceModifiers',
+    'Attribute',
     'Condition',
     'HasItem',
     'HasEquipment',
