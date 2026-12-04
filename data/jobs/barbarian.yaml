@@ -1,0 +1,9 @@
+id: barbarian
+name: 野蠻人
+
+modifiers:
+  attributes:
+    str: 2
+    con: 2
+    dex: -1
+    int: -1

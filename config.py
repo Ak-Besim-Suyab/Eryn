@@ -25,6 +25,23 @@ REACTION_COOLDOWN = 30
 DICE_PATTERN = re.compile(r"^\s*(\d{1,2})?[dD](\d{1,4})\s*$")
 MAX_SIDES = 100
 
+# 裝備欄位與對應名稱
+SLOT_CACHES = {
+    "main_hand": "主手",
+    "off_hand" : "副手",
+    "ammo"     : "彈藥",
+    "head"     : "頭"  ,
+    "body"     : "身體",
+    "arms"     : "手"  ,
+    "belt"     : "腰帶",
+    "legs"     : "腿"  ,
+    "feet"     : "腳"  ,
+    "earring"  : "耳環",
+    "necklace" : "項鍊",
+    "ring"     : "戒指",
+    None       : "無",
+}
+
 OMIKUJI_POOL = [
     "<:dai_kichi:1561975565500817428>",
     "<:kichi:1561975597335314542>",

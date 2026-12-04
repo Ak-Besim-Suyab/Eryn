@@ -16,11 +16,12 @@ from data.schema import (
     LootTable, 
     Line,
     Race,
+    Job,
     Skill,
 )
 from data.schema.item import COMPONENTS, ItemComponent
 from data.schema.event import EVENT_COMPONENTS, EventComponent
-from data.schema.race import MODIFIERS, RaceModifiers
+from data.schema.race import MODIFIERS, Modifiers
 
 from typing import Generic, TypeVar
 
@@ -147,6 +148,18 @@ class LineStorage(Storage[Line]):
     def __init__(self):
         super().__init__("data/lines", Line)
 
+def _parse_modifiers(raw: dict | None) -> ComponentMap:
+    """將原始資料中的 modifiers 依 MODIFIERS 定義轉換為對應修正元件"""
+    modifiers = {}
+    for key, value in (raw or {}).items():
+        modifier = MODIFIERS.get(key)
+        if modifier is None:
+            raise ValueError(f"不支援的修正類型: {key}")
+
+        modifiers[modifier] = modifier.parse(value)
+
+    return ComponentMap(modifiers)
+
 class RaceStorage(Storage[Race]):
     def __init__(self):
         super().__init__("data/races", Race)
@@ -159,27 +172,45 @@ class RaceStorage(Storage[Race]):
         self._storage = {name: self._parse(data) for name, data in raw.items()}
 
     def _parse(self, data: dict) -> Race:
-        """將原始種族資料中的 modifiers 依 MODIFIERS 定義轉換為對應修正元件"""
         data = data.copy()
-
-        raw_modifiers = data.pop("modifiers", None) or {}
-        modifiers = {}
-
-        for key, value in raw_modifiers.items():
-            modifier = MODIFIERS.get(key)
-            if modifier is None:
-                raise ValueError(f"不支援的種族修正類型: {key}")
-
-            modifiers[modifier] = modifier.parse(value)
-
-        return Race(modifiers=ComponentMap(modifiers), **data)
+        modifiers = _parse_modifiers(data.pop("modifiers", None))
+        return Race(modifiers=modifiers, **data)
 
     def get_all(self) -> list[Race]:
         return [deepcopy(data) for data in self._storage.values()]
 
-    def find(self, modifier: RaceModifiers) -> list[Race]:
+    def find(self, modifier: Modifiers) -> list[Race]:
         """
         返回包含指定修正元件的所有種族
+        """
+        return [
+            deepcopy(data)
+            for data in self._storage.values()
+            if data.has(modifier)
+        ]
+
+class JobStorage(Storage[Job]):
+    def __init__(self):
+        super().__init__("data/jobs", Job)
+
+    def load(self):
+        raw = file.load_dir(self._path)
+        if not raw:
+            logger.warning(f"路徑所取得的資料為空: {self._path}")
+
+        self._storage = {name: self._parse(data) for name, data in raw.items()}
+
+    def _parse(self, data: dict) -> Job:
+        data = data.copy()
+        modifiers = _parse_modifiers(data.pop("modifiers", None))
+        return Job(modifiers=modifiers, **data)
+
+    def get_all(self) -> list[Job]:
+        return [deepcopy(data) for data in self._storage.values()]
+
+    def find(self, modifier: Modifiers) -> list[Job]:
+        """
+        返回包含指定修正元件的所有職業
         """
         return [
             deepcopy(data)
@@ -240,3 +271,4 @@ ROLES       = RoleStorage()
 LOOT_TABLES = LootTableStorage()
 LINES       = LineStorage()
 RACES       = RaceStorage()
+JOBS        = JobStorage()

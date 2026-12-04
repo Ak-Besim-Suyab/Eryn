@@ -1,0 +1,7 @@
+id: elf
+name: 精靈
+
+modifiers:
+  attributes:
+    dex: 2
+    per: 1

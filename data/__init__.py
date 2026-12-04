@@ -9,6 +9,7 @@ from .registry import (
     LOOT_TABLES,
     LINES,
     RACES,
+    JOBS,
 )
 
 # 告訴所有導入此模組的函式庫該模組包含哪些函式庫
@@ -23,6 +24,7 @@ __all__ = [
     "LOOT_TABLES",
     "LINES",
     "RACES",
+    "JOBS",
 ]
 
 # 用法: 
