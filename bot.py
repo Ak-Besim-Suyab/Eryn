@@ -39,6 +39,7 @@ class Elin(commands.Bot):
 
             # 迴圈任務
             "cogs.loop.explore",
+            "cogs.event_loop",
 
             # 建築
             "cogs.buildings.sanctuary",

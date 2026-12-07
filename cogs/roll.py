@@ -152,13 +152,13 @@ class RollEventView(ui.LayoutView):
         self.clear_items()
         self.add_item(container)
 
-        # choices = self.event.get(CHOICE) or ()
-        # if choices:
-        #     self.add_item(
-        #         ui.ActionRow(
-        #             ChoiceSelect(self.interaction, self.region, self.event, choices)
-        #         )
-        #     )
+        choices = self.event.get(CHOICE) or ()
+        if choices:
+            self.add_item(
+                ui.ActionRow(
+                    ChoiceSelect(self.interaction, self.region, self.event, choices)
+                )
+            )
 
     async def on_reply(self, message: discord.Message):
         """有使用者回覆節點訊息時提升節點等級，並檢查是否包含關鍵字"""

@@ -1,0 +1,26 @@
+id: caravan
+text: 襲擊事件
+description: |
+  往返山脈礦場與城鎮的疏林裡，運送礦物的馬車翻覆在路途上。車輪斷裂，裝著礦物的木箱也摔得粉碎，原礦滾落到布滿松針的灌木叢與碎石堆中。
+
+  車伕與馬匹不見蹤影，只有被扯斷的韁繩掛在歪斜的車體，泥濘的地面雜亂的馬蹄印與爪痕延伸進道路一側的森林深處，視線被濃密的杉樹與薄霧遮擋住。
+
+components:
+  choice:
+    - action: investigate
+      label: 調查
+  
+  entities:
+    - id: carriage
+      name: 翻覆的馬車
+      description: 車體受損但結構還算完整，車廂內似乎還有部分雜物。
+
+    - id: crate
+      name: 散落的木箱
+      description: 已經損壞到無法再裝載物品，但木材仍可利用。
+    
+    - id: rubble
+      name: 碎石堆
+      description: 混雜著礦石的岩堆。
+    
+    

@@ -88,7 +88,7 @@ def parse_requirement(raw: dict | tuple[Condition, ...] | None) -> tuple[Conditi
 class EventEntity:
     id          : str
     name        : str
-    description : str
+    description : str = ""
     loot_tables : tuple[str, ...] = ()
 
     def __post_init__(self):
@@ -126,6 +126,7 @@ class Event:
     """
     id    : str
     text  : str        = ""
+    description: str   = ""
     image : str | None = None
     title : str | None = None
 
