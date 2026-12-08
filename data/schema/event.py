@@ -127,6 +127,7 @@ class Event:
     id    : str
     text  : str        = ""
     description: str   = ""
+    lore  : str        = ""
     image : str | None = None
     title : str | None = None
 

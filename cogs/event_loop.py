@@ -61,9 +61,9 @@ class BountyView(ui.LayoutView):
         self.expires_at  = discord.utils.utcnow() + timedelta(seconds=600)
 
         container = ui.Container()
-        container.add_item(ui.TextDisplay(content=f"## 委託\n公會接收到新的委託：{event.text}"))
+        container.add_item(ui.TextDisplay(content=f"## 委託\n{event.description}"))
         container.add_item(ui.Separator())
-        container.add_item(ui.TextDisplay(content=f"-# 委託將於 {discord.utils.format_dt(self.expires_at, 'R')} 失效"))
+        container.add_item(ui.TextDisplay(content=f"-# 委託於 {discord.utils.format_dt(self.expires_at, 'R')} 失效"))
 
         accept_btn = ui.Button(label="接受", style=discord.ButtonStyle.secondary)
         accept_btn.callback = self.on_accept
@@ -83,7 +83,7 @@ class EventView(ui.LayoutView):
         self.event = event
 
         container = ui.Container()
-        container.add_item(ui.TextDisplay(content=f"## {event.text}\n>>> {event.description.strip()}"))
+        container.add_item(ui.TextDisplay(content=f"## {event.text}\n>>> {event.lore.strip()}"))
         container.add_item(ui.Separator(spacing=SeparatorSpacing.large))
         container.add_item(ui.TextDisplay(content="## 可互動物件"))
 
