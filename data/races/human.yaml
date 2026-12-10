@@ -6,7 +6,7 @@ description: |
   人類是數量最多、分布最廣泛的種族，他們的適應能力極強，能夠在各種環境中生存和繁榮。
   人類的特點是靈活性和適應性，他們能夠快速學習和適應新的環境和挑戰。
 
-modifiers:
+components:
   attributes:
     str: 1
     con: 1

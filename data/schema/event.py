@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 from data.enums import TagName
 
-from .component import ComponentMap
+from .component import ComponentMap, Componentized, create
 
 @dataclass
 class ComponentEvent:
@@ -85,34 +85,18 @@ def parse_requirement(raw: dict | tuple[Condition, ...] | None) -> tuple[Conditi
     return tuple(result)
 
 @dataclass
-class EventEntity:
+class EventEntity(Componentized):
     id          : str
     name        : str
-    description : str = ""
+    description : str          = ""
     loot_tables : tuple[str, ...] = ()
+    components  : ComponentMap = field(default_factory=lambda: ComponentMap({}))
 
     def __post_init__(self):
         self.loot_tables = tuple(self.loot_tables) if self.loot_tables else ()
+        self.components  = ComponentMap.parse(self.components)
 
 # -------------------------------------------------------
-
-class EventComponent:
-    def __init__(self, name: str, parse):
-        self.name  = name
-        self.parse = parse
-
-    def __deepcopy__(self, memo):
-        # 元件識別鍵採單例語意，避免 deepcopy 後無法在 ComponentMap 中匹配
-        return self
-
-    def __repr__(self):
-        return f"<EventComponent `{self.name}`>"
-
-EVENT_COMPONENTS: dict[str, EventComponent] = {}
-
-def create(name: str, parse) -> EventComponent:
-    EVENT_COMPONENTS[name] = EventComponent(name, parse)
-    return EVENT_COMPONENTS[name]
 
 CHOICE = create("choice", lambda raw: tuple(Choice(**choice) for choice in raw or ()))
 ENTITY = create("entities", lambda raw: tuple(EventEntity(**entity) for entity in raw or ()))
@@ -120,21 +104,16 @@ ENTITY = create("entities", lambda raw: tuple(EventEntity(**entity) for entity i
 # -------------------------------------------------------
 
 @dataclass
-class Event:
+class Event(Componentized):
     """
     遊戲事件資料物件
     """
-    id    : str
-    text  : str        = ""
-    description: str   = ""
-    lore  : str        = ""
-    image : str | None = None
-    title : str | None = None
+    id          : str
+    text        : str        = ""
+    description : str        = ""
+    lore        : str        = ""
+    image       : str | None = None
+    title       : str | None = None
+    timeout     : int        = 600
 
     components: ComponentMap = field(default_factory=lambda: ComponentMap({}))
-
-    def get(self, type, default=None):
-        return self.components.get(type, default)
-
-    def has(self, type) -> bool:
-        return self.components.has(type)

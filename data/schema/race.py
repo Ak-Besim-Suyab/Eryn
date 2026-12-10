@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
-from .component import ComponentMap
+from .component import ComponentMap, Componentized, create
 
 @dataclass(frozen=True)
 class Attribute:
@@ -25,30 +25,12 @@ class Attribute:
     #     )
 
 
-class Modifiers:
-    def __init__(self, name: str, parse):
-        self.name  = name
-        self.parse = parse
-
-    def __deepcopy__(self, memo):
-        # 元件識別鍵採單例語意，避免 deepcopy 後無法在 ComponentMap 中匹配
-        return self
-
-    def __repr__(self):
-        return f"<Modifiers `{self.name}`>"
-
-MODIFIERS: dict[str, Modifiers] = {}
-
-def create(name: str, parse) -> Modifiers:
-    MODIFIERS[name] = Modifiers(name, parse)
-    return MODIFIERS[name]
-
 ATTRIBUTES = create("attributes", lambda raw: Attribute(**(raw or {})))
 
 # -------------------------------------------------------
 
 @dataclass(frozen=True)
-class ProfileOption:
+class ProfileOption(Componentized):
     """
     種族、職業等角色選項共用資料基底
     """
@@ -57,13 +39,7 @@ class ProfileOption:
     outline     : str = ""
     description : str = ""
 
-    modifiers: ComponentMap = field(default_factory=lambda: ComponentMap({}))
-
-    def get(self, type, default=None):
-        return self.modifiers.get(type, default)
-
-    def has(self, type) -> bool:
-        return self.modifiers.has(type)
+    components: ComponentMap = field(default_factory=lambda: ComponentMap({}))
 
 @dataclass(frozen=True)
 class Race(ProfileOption):

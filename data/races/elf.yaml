@@ -6,7 +6,7 @@ description: |
   精靈是古老且優雅的種族，他們擁有強大的感知能力、敏捷的身手和長壽的生命。
   精靈的特點是敏捷和感知力，他們能夠快速反應並察覺周圍的變化。
 
-modifiers:
+components:
   attributes:
     dex: 2
     per: 1

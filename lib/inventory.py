@@ -34,7 +34,6 @@ def get_page(page: int, player_id: int, item_ids: list[str] = None) -> tuple[lis
         query = query.where(ItemStack.item_id.in_(item_ids)).order_by(ItemStack.item_id)
 
     rows = list(query)
-    rows.sort(key=item.sort_key)
 
     return _page_caculated(rows, page, MAX_DISPLAY_ROW)
 

@@ -1,10 +1,12 @@
 id: caravan
 text: 襲擊事件
+image: https://cdn.discordapp.com/attachments/1491046495812718672/1576691359497191575/forest.jpg
+timeout: 600
 description: 巡邏者發現往返於山脈礦場與城鎮的路上有馬車翻覆，請求冒險者前往調查
 lore: |
-  往返山脈礦場與城鎮的疏林裡，運送礦物的馬車翻覆在路途上。車輪斷裂，裝著礦物的木箱也摔得粉碎，原礦滾落到布滿松針的灌木叢與碎石堆中。
+  往返山脈礦場與城鎮的疏林裡，運送礦物的馬車翻覆在路途上。車輪損毀，裝著礦物的木箱幾乎摔裂，原礦滾落到布滿松針的灌木叢與碎石堆中。
 
-  車伕與馬匹不見蹤影，只有被扯斷的韁繩掛在歪斜的車體，泥濘的地面雜亂的馬蹄印與爪痕延伸進道路一側的森林深處，視線被濃密的杉樹與薄霧遮擋住。
+  車伕與馬匹不見蹤影，只有被扯斷的韁繩掛在歪斜的車體。泥濘的地面上，雜亂的馬蹄印與爪痕延伸進道路一側的森林深處，視線被濃密的杉樹與薄霧遮擋住。
 
 components:
   choice:
@@ -14,14 +16,28 @@ components:
   entities:
     - id: carriage
       name: 翻覆的馬車
-      description: 車體受損但結構還算完整，車廂內似乎還有部分雜物。
+      description: 車體受損但結構還算完整，車廂內似乎還有部分雜物
+      components:
+        loot:
+          difficulty: 10
+          loot_tables: [carriage]
+          message:
+            success: "{display_name}在馬車的殘骸中找到了一些有用的物品"
+            failure: "{display_name}在馬車的殘骸中尋找有用的物品，但什麼都沒有找到"
 
     - id: crate
       name: 散落的木箱
-      description: 已經損壞到無法再裝載物品，但木材仍可利用。
+      description: 已經損壞到無法再裝載物品，但殘片看起來還能再被使用
+      components:
+        loot:
+          difficulty: 0
+          loot_tables: [crate]
+          message:
+            success: "{display_name}找到一些木箱殘片中仍然可使用的部分"
+            failure: "{display_name}看了看木箱的殘片，似乎都沒有能再使用的部分了"
     
     - id: rubble
       name: 碎石堆
-      description: 混雜著礦石的岩堆。
+      description: 混雜著礦石的岩堆
     
     

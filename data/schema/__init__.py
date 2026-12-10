@@ -6,7 +6,7 @@ from .container import *
 # data schema of game 
 from .skill import *
 from .region import *
-from .component import ComponentMap
+from .component import Component, ComponentMap, Componentized
 from .item import *
 from .event import *
 from .slot import *
@@ -29,9 +29,8 @@ __all__ = [
     'Food',
     'Equipment',
     'Loot',
-    'ItemComponent',
-    'EventComponent',
-    'Modifiers',
+    'LootMessage',
+    'Component',
     'Attribute',
     'Condition',
     'HasItem',

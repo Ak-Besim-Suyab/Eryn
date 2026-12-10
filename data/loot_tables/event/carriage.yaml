@@ -1,0 +1,3 @@
+pools:
+  - {type: "item", id: "rope",       weight: 100, count: 2}
+  - {type: "item", id: "wood_plank", weight: 100, count: 3}

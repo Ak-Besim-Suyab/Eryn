@@ -1,4 +1,3 @@
-# serial     : 物品排序編號, 以便於梳理物品列表
 # id         : 物品識別碼, 用於所有邏輯在調用物品時直接透過識別碼取得物件
 # tags       : 物品標籤, 以便於查詢時取得關聯或集合
 # name       : 物品名稱
@@ -16,7 +15,6 @@
 # :: loot:
 # loot_tables: 對應的戰利品表列表
 
-serial: 0
 id: template
 tags: [material, misc]
 

@@ -5,7 +5,6 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from data import ITEMS
 from lib.inventory import get_page
 from lib.item import summary_line
 from models import ItemStack
@@ -38,14 +37,12 @@ class InventoryCog(commands.Cog):
 
 
 class InventoryView(Page):
-    def __init__(self, user: discord.abc.User, tags: list[str] | None = None):
-        self.tags = tags
-
+    def __init__(self, user: discord.abc.User):
         super().__init__(user=user, timeout=None)
 
     def render(self):
         # 取得當前頁面的物品列表
-        rows, page, total_pages = get_page(self.page, self.user.id, self.get_item_ids())
+        rows, page, total_pages = get_page(self.page, self.user.id)
 
         # 存入物件狀態
         self.page = page
@@ -64,47 +61,11 @@ class InventoryView(Page):
                 line = summary_line(row.item_id, row.quantity)
                 container.add_item(ui.Section(line, accessory=ItemButton(row)))
 
-        container.add_item(self.category_action())
         container.add_item(self.page_action(self.total_pages))
 
         # 清除舊元件，加入更新後的元件
         self.clear_items()
         self.add_item(container)
-
-    def category_action(self):
-        tags = {
-            "all"      : "全部（忽略所有分類）",
-            "equipment": "裝備",
-            "food"     : "食物",
-            "loot"     : "戰利品",
-        }
-
-        options = [
-            discord.SelectOption(label=value, value=key)
-            for key, value in tags.items()
-        ]
-
-        select = ui.Select(
-            placeholder="選擇分類篩選物品",
-            min_values=0,
-            max_values=len(tags),
-            options=options,
-        )
-        select.callback = self.on_category
-
-        return ui.ActionRow(select)
-
-    async def on_category(self, interaction: discord.Interaction):
-        values = interaction.data["values"]
-        self.tags = values if "all" not in values else None
-        self.page = 1
-        self.render()
-        await interaction.response.edit_message(view=self)
-
-    def get_item_ids(self) -> list[str] | None:
-        if self.tags is None:
-            return None
-        return [item.id for item in ITEMS.find_tags(*self.tags, match_any=True)]
 
 
 class ItemButton(ui.Button):

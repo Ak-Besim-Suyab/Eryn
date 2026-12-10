@@ -1,4 +1,6 @@
 from data import ITEMS, SLOTS
+from data.schema.component import Component
+from data.schema.item import UseContext
 
 from cores.logger import logger
 from cores.database import database
@@ -96,9 +98,16 @@ def summary_line(item_id: str, quantity: int) -> str:
 
     return "\n".join(lines)
 
-def sort_key(row: ItemStack) -> tuple[float, str]:
-    item = ITEMS.get(row.item_id)
-    return (item.serial if item else 9999, row.item_id)
+async def use(ctx: UseContext, component: Component) -> bool:
+    """依元件執行物品的使用行為，回傳是否使用成功"""
+    item    = ITEMS.get(ctx.stack.item_id)
+    comp    = item.get(component) if item else None
+    handler = getattr(comp, "on_use", None)
+
+    if handler is None:
+        return False
+
+    return await handler(ctx)
 
 def equip_sort_key(row: ItemStack) -> tuple[int, str]:
     """

@@ -1,10 +1,11 @@
 import discord
 from discord import ui
 
-from lib import player, view
+from lib import item as itemlib
 
 from data.schema import Item
-from data.schema.item import EQUIPMENT, FOOD, LOOT
+from data.schema.component import COMPONENTS
+from data.schema.item import UseContext
 
 from models import ItemStack
 
@@ -66,10 +67,7 @@ class UseSelect(ui.Select):
         placeholder = "要做什麼？"
         disabled    = False
 
-        actions = []
-        if item.has(EQUIPMENT): actions.append(("裝備", "equip"))
-        if item.has(LOOT):      actions.append(("開啟", "loot"))
-        if item.has(FOOD):      actions.append(("使用", "consume"))
+        actions = item.actions()
 
         # 印出行動
         options = [discord.SelectOption(label = label, value = value) for label, value in actions]
@@ -99,44 +97,22 @@ class UseSelect(ui.Select):
 
         await interaction.response.defer(ephemeral=True)
 
-        match self.values[0]:
-            case "equip":
-                equipment = self.item.get(EQUIPMENT)
-                slot = equipment.slot if equipment else None
-                success, msg = player.equip(interaction.user.id, self.item.id, slot)
+        component = COMPONENTS.get(self.values[0])
+        stack     = ItemStack.get_or_none(ItemStack.player == interaction.user.id,
+                                          ItemStack.item_id == self.item.id,
+                                          ItemStack.slot.is_null(True))
 
-                if success and self.view is not None:
-                    v = self.view
-                    v.render()
-                    await interaction.edit_original_response(view=v)
+        if component is None or stack is None:
+            await interaction.followup.send(
+                view=NoticeView(f"> *你拿起{self.item.name}，但似乎什麼事也不能做。*"),
+                ephemeral=True,
+            )
+            return
 
-                await interaction.followup.send(view=NoticeView(msg), ephemeral=True)
+        # 由元件自行處理使用行為與回覆訊息，成功後重新整理物品視圖
+        success = await itemlib.use(UseContext(interaction=interaction, stack=stack), component)
 
-            case "loot":
-                contents = {
-                    "display_name": interaction.user.display_name,
-                    "item_name": self.item.name,
-                }
-
-                success, item_lines = player.open_item(interaction.user.id, self.item, 1)
-
-                if not success:
-                    await interaction.followup.send(view=view.create("open_fail", **contents))
-                    return
-
-                descriptions = [f"**獲得物品：**"]
-                descriptions.extend(item_lines)
-
-                contents.update({"descriptions": "\n".join(descriptions)})
-
-                v = self.view
-                v.render()
-
-                await interaction.edit_original_response(view=v)
-                await interaction.followup.send(view=view.create("open_success", **contents))
-
-            case _:
-                await interaction.followup.send(
-                    view=NoticeView(f"> *你拿起{self.item.name}，但似乎什麼事也不能做。*"),
-                    ephemeral=True,
-                )
+        if success and self.view is not None:
+            v = self.view
+            v.render()
+            await interaction.edit_original_response(view=v)

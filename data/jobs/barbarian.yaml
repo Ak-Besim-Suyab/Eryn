@@ -6,7 +6,7 @@ description: |
   野蠻人以狂暴的戰鬥風格聞名，它們的特點是強大的攻擊力和狂暴的戰鬥能力。
   野蠻人擁有高強的體能和戰鬥直覺。
 
-modifiers:
+components:
   attributes:
     str: 4
     con: 3
